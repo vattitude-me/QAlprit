@@ -12,6 +12,19 @@ Ideas planned for a later release. Nothing here ships yet.
 
 ---
 
+## [v0.1.52] - 2026-11-29
+
+### Security: other websites can no longer control the Workbench
+- The Workbench server (`ui_server.py`) listens on a fixed local port, and it accepted requests from any web page open in the same browser. A page on another site could send a plain text POST to `http://127.0.0.1:8765`. It could then save Jira or Confluence settings (including pointing the site at its own host and collecting the token through Test connection), start runs, move the workspace, run an update or delete the workspace with Storage & cleanup.
+- Every request now goes through `request_blocked_reason()`. A request is refused with 403 when its `Origin` is not the Workbench itself, when the browser marks it as coming from another site (`Sec-Fetch-Site`), or when its `Host` is a domain name rather than `localhost` or an IP address, which stops DNS rebinding. Plain pages and report files can still be opened from a link.
+- JSON endpoints now need `Content-Type: application/json`. Requests from scripts and tests, which send no browser headers, work as before.
+- The desktop app, the browser UI and `POST /api/runs/start` from a script are unchanged. New tests: `tests/test_ui_server_request_guard.py`.
+
+### Lessons learned
+- A local server is reachable from every website the person visits. Binding to 127.0.0.1 keeps other computers out, but not other pages in the same browser. Check `Origin` and `Host` on every local API, and never parse a body as JSON without checking its type.
+
+---
+
 ## [v0.1.51] - 2026-11-27
 
 ### Screen capture for AI-driven catalogs (`scripts/screen_capture.py`)
