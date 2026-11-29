@@ -12,7 +12,7 @@ Ideas planned for a later release. Nothing here ships yet.
 
 ---
 
-## [v0.1.52] - 2026-11-29
+## Unreleased
 
 ### Security: other websites can no longer control the Workbench
 - The Workbench server (`ui_server.py`) listens on a fixed local port, and it accepted requests from any web page open in the same browser. A page on another site could send a plain text POST to `http://127.0.0.1:8765`. It could then save Jira or Confluence settings (including pointing the site at its own host and collecting the token through Test connection), start runs, move the workspace, run an update or delete the workspace with Storage & cleanup.
