@@ -31,3 +31,7 @@ specs/smoke/
 
 # OS
 .DS_Store
+
+# pytest-cov data
+.coverage
+.coverage.*
