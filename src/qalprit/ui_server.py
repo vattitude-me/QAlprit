@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import ipaddress
 import json
 import mimetypes
 import platform
@@ -391,6 +392,67 @@ def compare_runs(results_dir: Path, base_run_id: str, target_run_id: str) -> dic
 
 _MAX_HTTP_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024 + 16 * 1024 * 1024
 
+# Fetch metadata values a browser sends for requests the Workbench page makes itself
+# ("same-origin") or that the person starts by typing the address or opening a bookmark ("none").
+_ALLOWED_FETCH_SITES = {"same-origin", "none"}
+
+
+def _host_name_allowed(host_header: str) -> bool:
+    """True when the Host header names localhost or an IP address, never a domain name.
+
+    A DNS rebinding attack points a domain the attacker controls at 127.0.0.1, so the browser
+    sends that domain as the Host. Real Workbench pages are opened by IP or as localhost.
+    """
+    host = host_header.strip().lower()
+    if not host:
+        return True
+    if host.startswith("["):
+        name = host[1:].split("]", 1)[0]
+    else:
+        name = host.rsplit(":", 1)[0] if host.count(":") == 1 else host
+    if name == "localhost":
+        return True
+    try:
+        ipaddress.ip_address(name)
+    except ValueError:
+        return False
+    return True
+
+
+def request_blocked_reason(method: str, path: str, headers: Any) -> str | None:
+    """Why a request must be refused, or None when it may go ahead.
+
+    The Workbench listens on a fixed local port, so any web page open in the same browser can
+    send requests to it. Without these checks another site could change settings, start runs,
+    delete the workspace or point the Jira site at its own host and collect the token.
+    Scripts and tests that send no browser headers are not affected.
+    """
+    host_header = str(headers.get("Host") or "")
+    if not _host_name_allowed(host_header):
+        return "This address is not allowed. Open QAlprit at http://127.0.0.1 or http://localhost."
+
+    is_api = path.startswith("/api/")
+    if method == "GET" and not is_api:
+        # Plain pages and report files may be opened from a link; other sites cannot read them.
+        return None
+
+    fetch_site = str(headers.get("Sec-Fetch-Site") or "").strip().lower()
+    if fetch_site and fetch_site not in _ALLOWED_FETCH_SITES:
+        return "Requests from other websites are not allowed."
+
+    origin = headers.get("Origin")
+    if origin is not None:
+        origin = str(origin).strip()
+        parsed = urlparse(origin)
+        if (
+            origin.lower() == "null"
+            or parsed.scheme not in {"http", "https"}
+            or not host_header
+            or parsed.netloc.lower() != host_header.strip().lower()
+        ):
+            return "Requests from other websites are not allowed."
+    return None
+
 
 class _WorkbenchHandler(BaseHTTPRequestHandler):
     def __init__(
@@ -439,6 +501,21 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
             status=status,
         )
 
+    def _refuse_if_blocked(self, method: str, path: str) -> bool:
+        reason = request_blocked_reason(method, path, self.headers)
+        if reason is None:
+            return False
+        # Drain a small body so the client sees the reply instead of a reset connection.
+        try:
+            length = int(self.headers.get("Content-Length") or "0")
+            if 0 < length <= 1024 * 1024:
+                self.rfile.read(length)
+        except (ValueError, OSError):
+            pass
+        self.close_connection = True
+        self._send_json({"error": reason}, status=HTTPStatus.FORBIDDEN)
+        return True
+
     def _read_raw_body(self, max_bytes: int = 8 * 1024 * 1024) -> bytes:
         raw_len = self.headers.get("Content-Length") or "0"
         try:
@@ -455,6 +532,10 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
         raw = self._read_raw_body(max_bytes=max_bytes)
         if not raw:
             return {}
+        ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+        if ctype != "application/json":
+            # A web form or a plain text request is never how the Workbench sends JSON.
+            raise ValueError("Send the request body as JSON with Content-Type: application/json.")
         try:
             data = json.loads(raw.decode("utf-8"))
         except Exception as exc:
@@ -466,6 +547,8 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         # Without this an exception closes the socket with no reply, and the UI can only say
         # "QAlprit is not responding". Send the real reason instead, as do_POST does.
+        if self._refuse_if_blocked("GET", unquote(urlparse(self.path).path)):
+            return
         try:
             self._handle_get()
         except ValueError as exc:
@@ -662,6 +745,8 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         req_path = unquote(parsed.path)
+        if self._refuse_if_blocked("POST", req_path):
+            return
         try:
             if req_path == "/api/apps/upload":
                 ctype = (self.headers.get("Content-Type") or "").lower()
