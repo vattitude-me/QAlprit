@@ -16,6 +16,9 @@ permissions:
 
 jobs:
   build-and-publish:
+    # Only vX.Y.Z releases are QAlprit releases. Tool releases such as
+    # web-capture-vX.Y.Z carry their own zip and must not publish to PyPI.
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +43,7 @@ jobs:
   build-windows-exe:
     # Desktop installers are paused by default. Turn them on for one run with the
     # "desktop" input, or for every release with the repo variable BUILD_DESKTOP=true.
-    if: vars.BUILD_DESKTOP == 'true' || inputs.desktop == true
+    if: (vars.BUILD_DESKTOP == 'true' || inputs.desktop == true) && (github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v'))
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +79,7 @@ jobs:
   build-macos-dmg:
     # Desktop installers are paused by default. Turn them on for one run with the
     # "desktop" input, or for every release with the repo variable BUILD_DESKTOP=true.
-    if: vars.BUILD_DESKTOP == 'true' || inputs.desktop == true
+    if: (vars.BUILD_DESKTOP == 'true' || inputs.desktop == true) && (github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v'))
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

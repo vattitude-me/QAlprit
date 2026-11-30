@@ -139,12 +139,163 @@ def test_config_needs_logged_in_rule(tmp_path, capsys):
 
 
 def test_shipped_sample_config_checks_out(monkeypatch, capsys):
-    monkeypatch.setenv("PORTAL_URL", "https://portal.example.com")
+    monkeypatch.setenv("PORTAL_URL", "http://localhost:8000")
     monkeypatch.setenv("SSO_EMAIL", "qa@example.com")
     samples = TOOL.parent / "samples"
     assert wc.main(["--config", str(samples / "capture.yaml"), "--env", str(samples / ".env.example"), "--check"]) == 0
-    assert "row 3: C-3" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "row 3: P-1003" in out
+    assert "row 40: P-1040 (10 steps, no row in expected.csv)" in out
     assert (samples / "sample-run" / "index.html").is_file()
+
+
+def test_shipped_sample_run_is_clean_and_current():
+    run = TOOL.parent / "samples" / "sample-run"
+    manifest = json.loads((run / "manifest.json").read_text())
+    text = (run / "manifest.json").read_text() + (run / "capture.log").read_text()
+    for leak in ("/Users/", "/home/", "/private/", "C:\\"):
+        assert leak not in text
+    assert manifest["config"] == "./capture.yaml"
+    assert len(manifest["rows"]) == 48
+    for row in manifest["rows"]:
+        for shot in row["screenshots"]:
+            assert (run / row["label"] / shot["file"]).is_file()
+    page = (run / "index.html").read_text()
+    assert page == wc.render_report(manifest), "rebuild with --report samples/sample-run"
+
+
+# ------------------------------------------------------------ comparison
+
+@pytest.mark.parametrize("text, day_first, want", [
+    ("1985-03-04", False, "1985-03-04"),
+    ("March 4, 1985 (aged 41 years)", False, "1985-03-04"),
+    ("4 Mar 1985", False, "1985-03-04"),
+    ("03/04/1985", False, "1985-03-04"),
+    ("03/04/1985", True, "1985-04-03"),
+    ("25/12/1990", False, "1990-12-25"),
+    ("not a date", False, None),
+    ("1985-02-30", False, None),
+])
+def test_parse_date(text, day_first, want):
+    assert wc.parse_date(text, day_first) == want
+
+
+def test_infer_type_from_column_name():
+    assert wc.infer_type("email_address") == "email"
+    assert wc.infer_type("mobile") == "phone"
+    assert wc.infer_type("date_of_birth") == "date"
+    assert wc.infer_type("mailing_address") == "address"
+    assert wc.infer_type("balance") == "number"
+    assert wc.infer_type("first_name") == "text"
+
+
+@pytest.mark.parametrize("name, spec, expected, captured, result", [
+    ("first_name", None, "Ada", "Ada", "match"),
+    ("first_name", None, "Ada", " Ada  ", "match"),
+    ("first_name", None, "Ada", "ada", "mismatch"),
+    ("status", None, "active", "Active", "cleaned"),
+    ("email", None, "ADA@EXAMPLE.COM", "ada@example.com (Verified)", "cleaned"),
+    ("phone", None, "416-555-0142", "+1 (416) 555 0142", "cleaned"),
+    ("phone", None, "416-555-0142 x12", "4165550142 ext. 12", "cleaned"),
+    ("phone", None, "416-555-0142", "416-555-0143", "mismatch"),
+    ("dob", None, "01/20/1979", "January 20, 1979 (aged 47 years)", "cleaned"),
+    ("address", None, "12 King St., Unit 4, Toronto, ON", "12 King Street Unit 4 Toronto ON", "cleaned"),
+    ("address", None, "12 King St", "14 King Street", "mismatch"),
+    ("balance", None, "1200", "$1,200.00", "cleaned"),
+    ("notes", {"contains": True}, "VIP", "Customer is VIP since 2020", "cleaned"),
+    ("notes", {"remove": [r"\(.*?\)"]}, "Gold", "Gold (since 2020)", "cleaned"),
+    ("first_name", None, "Ada", "", "missing"),
+    ("first_name", None, "", "Ada", "unchecked"),
+])
+def test_field_rule_checks(name, spec, expected, captured, result):
+    assert wc.FieldRule(name, spec, "test").check(expected, captured)[0] == result
+
+
+def test_field_rule_rejects_bad_options():
+    with pytest.raises(wc.CaptureError, match="unknown option"):
+        wc.FieldRule("x", {"tpye": "date"}, "compare.fields.x")
+    with pytest.raises(wc.CaptureError, match="type must be one of"):
+        wc.FieldRule("x", "colour", "compare.fields.x")
+    with pytest.raises(wc.CaptureError, match="not a valid pattern"):
+        wc.FieldRule("x", {"remove": ["("]}, "compare.fields.x")
+
+
+COMPARE_STEPS = """
+  - goto: /customers/${customer_id}
+  - extract: status
+    selector: ".status-badge"
+"""
+
+
+def _compare_workspace(tmp_path: Path, base_url: str, compare: str, expected: str) -> Path:
+    (tmp_path / ".env").write_text("SSO_EMAIL=qa@sso.test\n")
+    (tmp_path / "data.csv").write_text("customer_id\nC-1\nC-2\nC-3\n")
+    (tmp_path / "expected.csv").write_text(expected)
+    config = _write_config(tmp_path, base_url, COMPARE_STEPS)
+    config.write_text(config.read_text() + compare)
+    return config
+
+
+def test_check_mode_describes_comparison(tmp_path, capsys):
+    config = _compare_workspace(tmp_path, "http://127.0.0.1:1", "compare:\n  expected: expected.csv\n",
+                                "customer_id,status\nC-1,active\nC-2,Active\n")
+    assert wc.main(["--config", str(config), "--check"]) == 0
+    out = capsys.readouterr().out
+    assert "row 3: C-3 (2 steps, no row in expected.csv) ok" in out
+    assert "1 row has no expected values" in out
+
+
+@pytest.mark.parametrize("compare, expected, message", [
+    ("compare:\n  expected: expected.csv\n", "customer_id,status\nC-1,a\nC-1,b\n", "appears twice"),
+    ("compare:\n  expected: expected.csv\n  fields: [tier]\n", "customer_id,tier\nC-1,a\n", "no `extract: tier`"),
+    ("compare:\n  expected: expected.csv\n  key: account\n", "customer_id,status\nC-1,a\n", "'account' is not in"),
+    ("compare:\n  expected: expected.csv\n", "id,state\n1,a\n", "share no column"),
+    ("compare:\n  expected: expected.csv\n  colums: x\n", "customer_id,status\nC-1,a\n", "unknown option"),
+])
+def test_comparison_config_errors(tmp_path, capsys, compare, expected, message):
+    config = _compare_workspace(tmp_path, "http://127.0.0.1:1", compare, expected)
+    assert wc.main(["--config", str(config), "--check"]) == 2
+    assert message in capsys.readouterr().err
+
+
+def _manifest(rows: int) -> dict:
+    fields = [{"name": f"f{i}", "label": f"Field {i}", "type": "text", "column": f"f{i}"} for i in range(8)]
+    results = ["match", "cleaned", "mismatch", "missing"]
+    return {
+        "run_id": "20260101-000000", "config": "./capture.yaml", "base_url": "https://portal.example.com/",
+        "started": "2026-01-01T00:00:00", "finished": "2026-01-01T01:00:00", "passed": rows, "failed": 0,
+        "comparison": {"expected": "expected.csv", "key": "id", "fields": fields, "unused": 0},
+        "rows": [{
+            "row": n, "label": f"R-{n}</script>", "status": "passed", "error": "", "outcome": "mismatch",
+            "screenshots": [{"name": "page", "file": "01_page.png", "url": "https://x/", "title": "x"}],
+            "extracted": {f["name"]: f"value {n}" for f in fields},
+            "checks": [{"field": f["name"], "result": results[(n + i) % 4], "expected": f"e{n}",
+                        "captured": f"c{n}", "expected_as": "", "captured_as": ""}
+                       for i, f in enumerate(fields)],
+        } for n in range(1, rows + 1)],
+    }
+
+
+def test_report_holds_a_thousand_records_in_one_page():
+    page = wc.render_report(_manifest(1000))
+    assert "__REPORT_DATA__" not in page and "__TITLE__" not in page
+    assert page.count("</script>") == 2  # the data cannot close its own script tag
+    data = json.loads(page.split('id="report-data">', 1)[1].split("</script>", 1)[0])
+    assert len(data["rows"]) == 1000 and data["compare"] is True
+    assert data["rows"][0]["shots"][0]["file"] == "R-1</script>/01_page.png"
+    assert len(page) < 2_000_000
+
+
+def test_exit_code_and_summary():
+    manifest = _manifest(4)
+    summary = wc.comparison_summary(manifest)
+    assert summary["results"]["mismatch"] == 8 and summary["outcomes"]["mismatch"] == 4
+    assert wc.exit_code(manifest) == 1
+    for row in manifest["rows"]:
+        row["outcome"] = "match"
+    assert wc.exit_code(manifest) == 0
+    manifest["failed"] = 1
+    assert wc.exit_code(manifest) == 1
 
 
 # ---------------------------------------------------------- fake portal e2e
@@ -262,6 +413,34 @@ def test_sso_capture_runs_every_row_and_reuses_session(tmp_path, portal, capsys)
     # Second run reuses the saved session instead of signing in.
     assert wc.main(["--config", str(config), "--rows", "1"]) == 0
     assert "Signing in" not in capsys.readouterr().out
+
+
+def test_capture_compares_with_result_set_and_rebuilds(tmp_path, portal, capsys):
+    _needs_chromium()
+    config = _compare_workspace(
+        tmp_path, portal,
+        "compare:\n  expected: expected.csv\n  key: customer_id\n",
+        # C-1 differs only in case, C-2 really differs, C-3 has no expected row.
+        "customer_id,status\nC-1,active\nC-2,Active\n",
+    )
+    assert wc.main(["--config", str(config)]) == 1
+    out = capsys.readouterr().out
+    assert "differs from the result set: status" in out
+    assert "1 of 3 records match" in out
+
+    run_dir = next((tmp_path / "captures").iterdir())
+    rows = {r["label"]: r for r in json.loads((run_dir / "manifest.json").read_text())["rows"]}
+    assert rows["C-1"]["outcome"] == "match" and rows["C-1"]["checks"][0]["result"] == "cleaned"
+    assert rows["C-2"]["outcome"] == "mismatch" and rows["C-2"]["checks"][0]["captured"] == "Suspended"
+    assert rows["C-3"]["outcome"] == "no_result"
+    assert "C-2,mismatch,status,mismatch,Active,Suspended" in (run_dir / "comparison.csv").read_text()
+
+    # Fix the result set and rebuild the report without opening the portal again.
+    (tmp_path / "expected.csv").write_text("customer_id,status\nC-1,active\nC-2,suspended\nC-3,Active\n")
+    assert wc.main(["--config", str(config), "--report"]) == 0
+    assert "3 of 3 records match" in capsys.readouterr().out
+    rows = {r["label"]: r for r in json.loads((run_dir / "manifest.json").read_text())["rows"]}
+    assert rows["C-2"]["outcome"] == "match" and rows["C-3"]["outcome"] == "match"
 
 
 def test_sso_mode_stops_when_idp_wants_a_password(tmp_path, portal, capsys):

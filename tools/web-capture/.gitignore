@@ -8,3 +8,4 @@ captures/
 # of the config and data next to this file; those stay on your machine.
 /capture.yaml
 /data.csv
+/expected.csv

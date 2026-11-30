@@ -1,0 +1,48 @@
+person_id,first_name,last_name,date_of_birth,email,phone,address,status
+P-1001,Ada,Lovelace,01/20/1979,ADA.LOVELACE@EXAMPLE.COM,416-555-0146,"972 Lakeshore Blvd, Calgary, AB T2P 2R2",closed
+P-1002,Grace,Liskov,1969-04-06,grace.liskov@example.com,416-555-0154,"40 King St, Calgary, AB T2P 4C9",active
+P-1003,Alan,Backus,1970-01-11,alan.backus@example.com,416-555-0171,"647 Maple St, Halifax, NS B3H 1H1",active
+P-1004,Katherine,Easley,07/05/1998,katherine.easley@example.com,416-555-0147,"122 Cedar Ave, Unit 1772, Halifax, NS B3H 3D4",active
+P-1005,Linus,Diffie,1955-05-08,LINUS.DIFFIE@EXAMPLE.COM,416-555-0159,"635 Queen St, Unit 1494, Calgary, AB T2P 7Y6",closed
+P-1006,Margaret,Johnson,1976-11-22,margaret.johnson@example.com,416-555-0167,"256 Lakeshore Blvd, Vancouver, BC V6B 2S5",active
+P-1007,Dennis,Knuth,04/08/1990,dennis.knuth@example.com,416-555-0119,"296 King St, Toronto, ON M5V 3Y6",active
+P-1008,Barbara,Clarke,1956-12-18,barbara.clarke@example.com,416-555-0108,"784 Harbour Rd, Montreal, QC H2X 8S8",active
+P-1009,Edsger,Lamport,1955-10-31,EDSGER.LAMPORT@EXAMPLE.COM,416-555-0185,"64 Cedar Ave, Unit 1284, Vancouver, BC V6B 8J7",active
+P-1010,Frances,Conway,11/21/1981,frances.conway@example.com,416-555-0150,"174 King St, Calgary, AB T2P 5E4",closed
+P-1011,Donald,Ritchie,1957-03-25,donald.ritchie@example.com,416-555-0135,"172 Birch Cres, Calgary, AB T2P 3N9",active
+P-1012,Radia,Lamarr,1984-02-18,radia.lamarr@example.com,416-555-0101,"238 Lakeshore Blvd, Toronto, ON M5V 4V4",active
+P-1013,Ken,Stroustrup,07/28/1973,KEN.STROUSTRUP@EXAMPLE.COM,416-555-0116,"290 Maple St, Unit 959, Ottawa, ON K1P 6T6",pending review
+P-1014,Hedy,Goldberg,1954-11-05,hedy.goldberg@example.com,416-555-0107,"479 Elm Dr, Calgary, AB T2P 2P7",active
+P-1015,John,Turing,1989-07-13,john.turing@example.com,416-555-0168,"168 King St, Montreal, QC H2X 2A3",active
+P-1016,Shafi,Allen,04/15/1952,shafi.allen@example.com,416-555-0160,"74 Queen St, Halifax, NS B3H 5L6",active
+P-1017,Tim,Berners-Lee,1991-10-22,TIM.BERNERSLEE@EXAMPLE.COM,416-555-0194,"493 Birch Cres, Montreal, QC H2X 2X6",active
+P-1018,Joan,Keller,1964-06-26,joan.keller@example.com,416-555-0103,"530 Maple St, Ottawa, ON K1P 3W9",pending review
+P-1019,Niklaus,Sutherland,03/02/1958,niklaus.sutherland@example.com,416-555-0168,"714 Cedar Ave, Halifax, NS B3H 6Y4",pending review
+P-1020,Sophie,Hamilton,1970-01-04,sophie.hamilton@example.com,416-555-0163,"629 Queen St, Ottawa, ON K1P 4G9",active
+P-1021,Bjarne,Thompson,1975-01-25,old.BJARNE.THOMPSON@EXAMPLE.COM,416-555-0199,"485 Cedar Ave, Unit 1519, Ottawa, ON K1P 6O6",active
+P-1022,Annie,Wilson,03/04/1992,annie.wilson@example.com,416-555-0182,"203 Harbour Rd, Unit 1089, Ottawa, ON K1P 1P6",active
+P-1023,Guido,Cerf,1984-11-09,guido.cerf@example.com,416-555-0159,"803 Queen St, Calgary, AB T2P 6C7",active
+P-1024,Mary,Hopper,1964-04-02,mary.hopper@example.com,416-555-0178,"176 Lakeshore Blvd, Unit 410, Toronto, ON M5V 8Z3",closed
+P-1025,Leslie,Dijkstra,06/09/1981,LESLIE.DIJKSTRA@EXAMPLE.COM,416-555-0155,"161 Lakeshore Blvd, Unit 130, Toronto, ON M5V 2Q3",active
+P-1026,Evelyn,Goldwasser,1952-07-06,evelyn.goldwasser@example.com,416-555-0153,"259 Queen St, Montreal, QC H2X 6I9",active
+P-1027,Vint,van Rossum,1981-09-29,vint.vanrossum@example.com,416-555-0168,"921 Birch Cres, Unit 1295, Vancouver, BC V6B 7Q3",active
+P-1028,Adele,Sammet,06/27/1989,adele.sammet@example.com,416-555-0179,"797 Lakeshore Blvd, Halifax, NS B3H 3E8",active
+P-1029,Whitfield,Torvalds,1996-07-03,WHITFIELD.TORVALDS@EXAMPLE.COM,416-555-0105,"545 Birch Cres, Toronto, ON M5V 4G5",active
+P-1030,Jean,Perlman,1952-07-02,jean.perlman@example.com,416-555-0125,"780 King St, Unit 767, Calgary, AB T2P 9T9",active
+P-1031,Kathryn,Wirth,11/20/1992,ivan.wirth@example.com,416-555-0117,"521 Queen St, Vancouver, BC V6B 9G8",active
+P-1032,Lynn,Boyd,1978-05-08,lynn.boyd@example.com,416-555-0199,"76 Queen St, Calgary, AB T2P 5Z2",active
+P-1033,Ada,Lovelace,1982-11-08,ADA.LOVELACE@EXAMPLE.COM,416-555-0120,"148 Cedar Ave, Ottawa, ON K1P 2M8",active
+P-1034,Grace,Liskov,04/04/1996,grace.liskov@example.com,416-555-0102,"415 Harbour Rd, Calgary, AB T2P 6C6",active
+P-1035,Alan,Backus,1951-08-16,alan.backus@example.com,416-555-0129,"395 Harbour Rd, Halifax, NS B3H 9C2",active
+P-1036,Katherine,Easley,1953-07-21,katherine.easley@example.com,416-555-0151,"929 Lakeshore Blvd, Montreal, QC H2X 7V5",active
+P-1037,Linus,Diffie,05/17/1994,LINUS.DIFFIE@EXAMPLE.COM,416-555-0134,"719 Harbour Rd, Toronto, ON M5V 3N2",active
+P-1038,Margaret,Johnson,1957-07-07,margaret.johnson@example.com,416-555-0170,"624 Queen St, Unit 2, Toronto, ON M5V 8A6",active
+P-1039,Dennis,Knuth,1961-08-05,dennis.knuth@example.com,416-555-0139,"46 Queen St, Toronto, ON M5V 1F4",active
+P-1041,Edsger,Lamport,1996-02-19,EDSGER.LAMPORT@EXAMPLE.COM,416-555-0169,"488 Queen St, Unit 318, Calgary, AB T2P 7V8",active
+P-1042,Frances,Conway,1969-04-22,frances.conway@example.com,416-555-0106,"237 Harbour Rd, Unit 1548, Ottawa, ON K1P 3M6",active
+P-1043,Donald,Ritchie,12/06/1972,donald.ritchie@example.com,416-555-0176,"443 Lakeshore Blvd, Unit 274, Toronto, ON M5V 7Q5",active
+P-1044,Radia,Lamarr,1991-03-22,radia.lamarr@example.com,416-555-0100,"191 Lakeshore Blvd, Montreal, QC H2X 5L6",active
+P-1045,Ken,Stroustrup,1969-07-19,KEN.STROUSTRUP@EXAMPLE.COM,416-555-0164,"367 Lakeshore Blvd, Toronto, ON M5V 2P5",active
+P-1046,Hedy,Goldberg,02/25/1958,hedy.goldberg@example.com,416-555-0138,"272 King St, Unit 919, Ottawa, ON K1P 1M1",active
+P-1047,John,Turing,1997-06-23,john.turing@example.com,416-555-0192,"875 Lakeshore Blvd, Unit 1567, Vancouver, BC V6B 7Y6",active
+P-1048,Shafi,Allen,1962-12-27,shafi.allen@example.com,416-555-0172,"46 Elm Dr, Unit 1536, Vancouver, BC V6B 3Q9",active

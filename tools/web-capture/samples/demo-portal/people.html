@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>People - Demo People Portal</title><link rel="stylesheet" href="style.css">
+<script src="portal.js"></script><script src="people.js"></script></head>
+<body>
+<div id="app"></div>
+<script>
+var ids = Object.keys(window.PEOPLE);
+document.getElementById("app").innerHTML = header("people") + '<main><div class="card"><h1>People</h1><p class="muted">' +
+  ids.length + ' people</p><table><thead><tr><th>ID</th><th>Name</th><th>Status</th></tr></thead><tbody>' +
+  ids.map(function (id) {
+    var p = window.PEOPLE[id];
+    return '<tr><td><a href="profile.html?id=' + esc(id) + '">' + esc(id) + '</a></td><td>' + esc(p.first_name + " " + p.last_name) +
+      '</td><td><span class="badge">' + esc(p.status) + '</span></td></tr>';
+  }).join("") + "</tbody></table></div></main>";
+</script>
+</body>
+</html>
