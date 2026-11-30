@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root {
+  --bg: #f3f6f9; --surface: #ffffff; --sunk: #edf1f5; --ink: #0f172a; --ink-2: #475569; --ink-3: #6b7a90;
+  --line: #d8dfe7; --line-2: #e7ecf1;
+  --accent: #0f766e; --accent-soft: #e2f2ef;
+  --ok: #2f8a63; --ok-soft: #e2f0e9; --clean: #9fcfb7; --clean-ink: #4d7f69;
+  --bad: #c2372d; --bad-soft: #fbe6e3; --miss: #71819a; --miss-soft: #e8ecf1;
+  --shadow: rgba(15, 23, 42, .14);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #090e1a; --surface: #0f1626; --sunk: #141d30; --ink: #e2e8f0; --ink-2: #a7b4c8; --ink-3: #7d8ba3;
+    --line: #223049; --line-2: #19233a;
+    --accent: #2dd4bf; --accent-soft: rgba(45, 212, 191, .12);
+    --ok: #4fb08a; --ok-soft: rgba(79, 176, 138, .14); --clean: #2e6a53; --clean-ink: #7fbfa2;
+    --bad: #f2776a; --bad-soft: rgba(242, 119, 106, .15); --miss: #8a98b0; --miss-soft: rgba(138, 152, 176, .14);
+    --shadow: rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 13.5px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+.mono { font-family: var(--mono); font-size: .94em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Top line */
+.top { display: flex; align-items: center; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.top .tool { font-weight: 600; }
+.top .run { color: var(--ink-2); }
+.top .meta { color: var(--ink-3); margin-left: auto; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 5px; padding: 5px 11px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+
+/* Verdict */
+.verdict { padding: 22px 24px 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.verdict h1 { margin: 0; font-size: 22px; font-weight: 620; letter-spacing: -.012em; }
+.verdict p { margin: 4px 0 0; color: var(--ink-2); max-width: 78ch; }
+.bar { display: flex; height: 8px; margin: 16px 0 10px; border-radius: 2px; overflow: hidden; background: var(--sunk); max-width: 860px; }
+.bar span { display: block; height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; color: var(--ink-2); }
+.legend div { display: flex; align-items: baseline; gap: 7px; }
+.legend b { color: var(--ink); font-weight: 600; }
+.legend small { color: var(--ink-3); }
+
+/* Result marks */
+.sq { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; flex: none; }
+.r-match { background: var(--ok); }
+.r-cleaned { background: var(--clean); }
+.r-mismatch { background: var(--bad); }
+.r-missing { background: repeating-linear-gradient(135deg, var(--miss) 0 2px, transparent 2px 4.5px); box-shadow: inset 0 0 0 1px var(--miss); }
+.r-unchecked { box-shadow: inset 0 0 0 1px var(--line); }
+.t-match, .t-passed { color: var(--ok); } .t-mismatch, .t-failed { color: var(--bad); }
+.t-no_result { color: var(--miss); } .t-cleaned { color: var(--clean-ink); }
+
+/* Layout */
+.body { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: start; }
+.rail { position: sticky; top: 0; max-height: 100vh; overflow: auto; padding: 18px 12px 24px 16px; border-right: 1px solid var(--line); }
+.rail h2 { font-size: 11.5px; font-weight: 600; color: var(--ink-3); margin: 0 0 6px 8px; letter-spacing: .02em; }
+.rail ul { list-style: none; margin: 0 0 20px; padding: 0; }
+.rail button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; text-align: left; border: 0; background: none; padding: 5px 8px; border-radius: 4px; cursor: pointer; }
+.rail button:hover { background: var(--sunk); }
+.rail button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.rail .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rail .count { color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.rail button[aria-pressed="true"] .count { color: inherit; }
+.rail .rate { grid-column: 1 / -1; height: 3px; background: var(--line); border-radius: 1px; overflow: hidden; }
+.rail .rate i { display: block; height: 100%; background: var(--bad); }
+.rail .hint { color: var(--ink-3); font-size: 12px; margin: -12px 8px 0; }
+
+main { min-width: 0; padding: 14px 24px 40px; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.tools input[type=search] { width: 300px; max-width: 100%; border: 1px solid var(--line); background: var(--surface); border-radius: 5px; padding: 6px 10px; }
+.tools input[type=search]:focus, .btn:focus-visible, .rail button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tools select, .pager select { border: 1px solid var(--line); background: var(--surface); border-radius: 5px; padding: 5px 8px; }
+.tools .shown { color: var(--ink-3); margin-left: auto; }
+.chip { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 5px; padding: 3px 4px 3px 9px; background: var(--surface); }
+.chip button { border: 0; background: none; cursor: pointer; color: var(--ink-3); padding: 0 5px; }
+
+/* Matrix */
+.grid-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table.grid { border-collapse: separate; border-spacing: 0; width: 100%; }
+.grid th { position: sticky; top: 0; background: var(--surface); z-index: 1; font-weight: 600; font-size: 12px; color: var(--ink-2); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: bottom; white-space: nowrap; }
+.grid th.f { width: 26px; min-width: 26px; padding: 8px 0 8px; text-align: center; }
+.grid th.f span { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; max-height: 120px; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.grid th.f.on span { color: var(--accent); font-weight: 650; }
+.grid td { padding: 0 10px; height: 31px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
+.grid tr:last-child td { border-bottom: 0; }
+.grid tbody tr { cursor: pointer; }
+.grid tbody tr:hover td { background: var(--sunk); }
+.grid tbody tr.sel td { background: var(--accent-soft); }
+.grid tbody tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.grid td.n { color: var(--ink-3); width: 1%; text-align: right; font-variant-numeric: tabular-nums; }
+.grid td.label { font-family: var(--mono); font-size: 12.5px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.grid td.res { width: 1%; }
+.grid td.diffs { color: var(--ink-2); max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+.grid td.c { width: 26px; padding: 0; text-align: center; }
+.grid td.c.on { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.grid td.v { font-family: var(--mono); font-size: 12.5px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.grid .empty td { height: 120px; text-align: center; color: var(--ink-3); cursor: default; background: none !important; }
+.pager { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; color: var(--ink-3); }
+.pager .pages { display: flex; gap: 6px; align-items: center; }
+
+/* Detail panel */
+.scrim { position: fixed; inset: 0; background: transparent; z-index: 4; display: none; }
+.detail { position: fixed; top: 0; right: 0; bottom: 0; width: min(680px, 100vw); background: var(--surface); border-left: 1px solid var(--line); box-shadow: -18px 0 40px -12px var(--shadow); z-index: 5; overflow: auto; transform: translateX(102%); transition: transform .16s ease-out; }
+.detail.open { transform: none; }
+.detail header { position: sticky; top: 0; background: var(--surface); border-bottom: 1px solid var(--line); padding: 14px 20px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; z-index: 1; }
+.detail h2 { margin: 0; font: 600 15px/1.35 var(--mono); overflow-wrap: anywhere; }
+.detail .sub { color: var(--ink-3); grid-column: 1; }
+.detail .nav { grid-row: 1 / span 2; grid-column: 2; display: flex; gap: 6px; align-items: start; }
+.detail section { padding: 16px 20px; border-bottom: 1px solid var(--line-2); }
+.detail h3 { margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: .02em; }
+.err { border-left: 3px solid var(--bad); background: var(--bad-soft); padding: 8px 12px; font: 12.5px/1.5 var(--mono); overflow-wrap: anywhere; border-radius: 0 4px 4px 0; }
+table.checks { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.checks th { text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-3); padding: 0 8px 6px 0; border-bottom: 1px solid var(--line); }
+.checks td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line-2); vertical-align: top; overflow-wrap: anywhere; }
+.checks td.k { color: var(--ink-2); }
+.checks td.val { font: 12.5px/1.45 var(--mono); }
+.checks td.val em { color: var(--ink-3); font-style: normal; font-family: var(--sans); }
+.checks tr.x-mismatch td.k, .checks tr.x-missing td.k { color: var(--ink); font-weight: 600; }
+.checks .as { display: block; margin-top: 3px; color: var(--ink-3); font-size: 11.5px; }
+.checks .rs { display: flex; gap: 6px; align-items: center; white-space: nowrap; font-size: 12.5px; }
+mark { background: var(--bad-soft); color: var(--bad); border-radius: 2px; padding: 0 1px; box-shadow: inset 0 -1px 0 var(--bad); }
+.shots figure { margin: 0 0 16px; }
+.shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; background: var(--sunk); }
+.shots figcaption { display: flex; gap: 10px; justify-content: space-between; margin-top: 5px; color: var(--ink-3); font-size: 12px; }
+.shots figcaption span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.shots a { color: var(--accent); }
+.foot { color: var(--ink-3); font-size: 12px; padding: 0 24px 24px; }
+kbd { font: 11px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; color: var(--ink-2); }
+
+@media (max-width: 860px) {
+  .top { flex-wrap: wrap; padding: 12px 16px; }
+  .top .meta { margin-left: 0; text-align: left; width: 100%; order: 3; white-space: normal; }
+  .verdict { padding: 18px 16px 16px; }
+  .verdict h1 { font-size: 19px; }
+  .body { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--line); padding: 14px 16px 4px; }
+  .rail ul { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+  .rail li { flex: 0 0 auto; }
+  .rail button { border: 1px solid var(--line); }
+  .rail .rate { display: none; }
+  main { padding: 14px 16px 32px; }
+  .tools input[type=search] { width: 100%; }
+  .tools .shown { margin-left: 0; }
+  .detail header { padding: 12px 16px; }
+  .detail section { padding: 14px 16px; }
+  .foot { padding: 0 16px 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .detail { transition: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="tool">QAlprit Web Capture</span>
+  <span class="run mono" id="runId"></span>
+  <span class="meta" id="meta"></span>
+  <button class="btn primary" id="export" type="button">Download CSV</button>
+</header>
+<section class="verdict">
+  <h1 id="headline"></h1>
+  <p id="sub"></p>
+  <div class="bar" id="bar" aria-hidden="true"></div>
+  <dl class="legend" id="legend"></dl>
+</section>
+<div class="body">
+  <aside class="rail" aria-label="Filters">
+    <h2>Records</h2>
+    <ul id="views"></ul>
+    <div id="fieldBlock">
+      <h2>Fields that differ</h2>
+      <ul id="fields"></ul>
+    </div>
+  </aside>
+  <main>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Find a record or a value" aria-label="Find a record or a value">
+      <select id="sort" aria-label="Sort records"></select>
+      <span id="chip"></span>
+      <span class="shown num" id="shown"></span>
+    </div>
+    <div class="grid-wrap"><table class="grid" id="grid"></table></div>
+    <nav class="pager" id="pager" aria-label="Pages"></nav>
+  </main>
+</div>
+<p class="foot" id="foot"></p>
+<div class="scrim" id="scrim"></div>
+<aside class="detail" id="detail" aria-label="Record detail" aria-hidden="true"></aside>
+
+<script type="application/json" id="report-data">__REPORT_DATA__</script>
+<script>
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("report-data").textContent);
+  var C = D.compare, F = D.fields, R = D.rows;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var fmt = function (n) { return Number(n).toLocaleString("en-US"); };
+  var pct = function (a, b) { return b ? Math.round((a / b) * 1000) / 10 : 0; };
+  var plural = function (n, one, many) { return fmt(n) + " " + (n === 1 ? one : (many || one + "s")); };
+
+  var RESULT = { match: "Same", cleaned: "Same after cleanup", mismatch: "Different", missing: "Not captured", unchecked: "Not checked" };
+  var SHORT = { match: "Same", cleaned: "Cleaned", mismatch: "Different", missing: "Not captured", unchecked: "Not checked" };
+  var OUTCOME = { match: "Match", mismatch: "Differs", failed: "Capture failed", no_result: "No expected row", passed: "Captured" };
+  var BAD = { mismatch: 1, missing: 1 };
+
+  // Precompute per row.
+  R.forEach(function (r, i) {
+    r.i = i;
+    r.bad = [];
+    var hay = [r.label, r.error];
+    r.cells.forEach(function (c, j) {
+      if (C && BAD[c[0]]) r.bad.push(j);
+      hay.push(c[1], c[2]);
+    });
+    r.hay = hay.join("\u0001").toLowerCase();
+  });
+
+  var totals = { match: 0, cleaned: 0, mismatch: 0, missing: 0, unchecked: 0 };
+  var fieldBad = F.map(function () { return 0; });
+  var fieldChecked = F.map(function () { return 0; });
+  var outcomes = { match: 0, mismatch: 0, failed: 0, no_result: 0, passed: 0 };
+  R.forEach(function (r) {
+    outcomes[r.outcome] = (outcomes[r.outcome] || 0) + 1;
+    if (!C) return;
+    r.cells.forEach(function (c, j) {
+      totals[c[0]] += 1;
+      if (c[0] !== "unchecked") fieldChecked[j] += 1;
+      if (BAD[c[0]]) fieldBad[j] += 1;
+    });
+  });
+
+  // State, kept in the URL hash so a link opens the same view.
+  var S = { view: "all", field: -1, q: "", sort: "row", page: 0, size: 100, open: -1 };
+  var VIEWS = C ? [
+    ["all", "All records", function () { return true; }],
+    ["look", "Need a look", function (r) { return r.outcome !== "match"; }],
+    ["mismatch", "Values differ", function (r) { return r.outcome === "mismatch"; }],
+    ["failed", "Capture failed", function (r) { return r.outcome === "failed"; }],
+    ["no_result", "No expected row", function (r) { return r.outcome === "no_result"; }],
+    ["match", "Match", function (r) { return r.outcome === "match"; }]
+  ] : [
+    ["all", "All records", function () { return true; }],
+    ["failed", "Capture failed", function (r) { return r.status === "failed"; }],
+    ["passed", "Captured", function (r) { return r.status === "passed"; }]
+  ];
+  var viewFn = {};
+  VIEWS.forEach(function (v) { viewFn[v[0]] = v[2]; });
+
+  function readHash() {
+    var h = new URLSearchParams(location.hash.slice(1));
+    if (viewFn[h.get("view")]) S.view = h.get("view");
+    var f = F.findIndex(function (x) { return x.name === h.get("field"); });
+    S.field = f;
+    S.q = h.get("q") || "";
+    if (["row", "issues", "label"].indexOf(h.get("sort")) >= 0) S.sort = h.get("sort");
+    S.page = Math.max(0, parseInt(h.get("page") || "1", 10) - 1) || 0;
+    var n = parseInt(h.get("record") || "", 10);
+    S.open = R.findIndex(function (r) { return r.n === n; });
+  }
+  function writeHash() {
+    var h = new URLSearchParams();
+    if (S.view !== "all") h.set("view", S.view);
+    if (S.field >= 0) h.set("field", F[S.field].name);
+    if (S.q) h.set("q", S.q);
+    if (S.sort !== "row") h.set("sort", S.sort);
+    if (S.page) h.set("page", S.page + 1);
+    if (S.open >= 0) h.set("record", R[S.open].n);
+    var s = h.toString();
+    try { history.replaceState(null, "", s ? "#" + s : location.pathname + location.search); } catch (e) { /* file:// in some browsers */ }
+  }
+
+  function filtered() {
+    var fn = viewFn[S.view], q = S.q.trim().toLowerCase(), f = S.field;
+    var out = R.filter(function (r) {
+      return fn(r) && (f < 0 || r.bad.indexOf(f) >= 0) && (!q || r.hay.indexOf(q) >= 0);
+    });
+    if (S.sort === "issues") {
+      var weight = function (r) { return r.outcome === "failed" ? 1e6 : r.bad.length; };
+      out.sort(function (a, b) { return weight(b) - weight(a) || a.n - b.n; });
+    } else if (S.sort === "label") {
+      out.sort(function (a, b) { return a.label.localeCompare(b.label, undefined, { numeric: true }) || a.n - b.n; });
+    }
+    return out;
+  }
+
+  // Header, verdict and legend.
+  function host(url) { try { return new URL(url).host || url; } catch (e) { return url; } }
+  function duration() {
+    var a = Date.parse(D.started), b = Date.parse(D.finished);
+    if (!(a && b) || b < a) return "";
+    var s = Math.round((b - a) / 1000);
+    return s < 90 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60) + " s";
+  }
+  function drawTop() {
+    $("runId").textContent = "run " + D.run_id;
+    var bits = [host(D.base_url), (D.started || "").replace("T", " "), duration()];
+    if (C) bits.push("checked against " + D.expected + (D.key ? " on " + D.key : ""));
+    $("meta").textContent = bits.filter(Boolean).join("  ·  ");
+    $("meta").title = D.base_url;
+    var total = R.length;
+    var h, sub = [];
+    if (C) {
+      var look = total - outcomes.match;
+      h = look === 0 ? "All " + plural(total, "record") + " match the expected values."
+                     : fmt(outcomes.match) + " of " + plural(total, "record") + " match the expected values.";
+      if (look) {
+        var parts = [];
+        if (outcomes.mismatch) parts.push(fmt(outcomes.mismatch) + " with values that differ");
+        if (outcomes.failed) parts.push(fmt(outcomes.failed) + " where the capture failed");
+        if (outcomes.no_result) parts.push(fmt(outcomes.no_result) + " with no expected row");
+        sub.push(plural(look, "record needs", "records need") + " a look: " + parts.join(", ") + ".");
+      }
+      var worst = F.map(function (f, j) { return [fieldBad[j], f.label]; }).filter(function (x) { return x[0]; })
+        .sort(function (a, b) { return b[0] - a[0]; }).slice(0, 2);
+      if (worst.length) sub.push("Most differences are in " + worst.map(function (w) { return w[1].toLowerCase() + " (" + fmt(w[0]) + ")"; }).join(" and ") + ".");
+      if (D.unused) sub.push(plural(D.unused, "expected row was", "expected rows were") + " not part of this run.");
+    } else {
+      h = outcomes.failed ? fmt(outcomes.passed) + " of " + plural(total, "record") + " captured."
+                          : "All " + plural(total, "record") + " captured.";
+      sub.push(outcomes.failed ? plural(outcomes.failed, "record") + " failed. Open one to see the error and its last screen." : "Open a record to see its screens and values.");
+      sub.push("Add a compare block to the config to check the values against expected data.");
+    }
+    $("headline").textContent = h;
+    $("sub").textContent = sub.join(" ");
+
+    var segs, legend;
+    if (C) {
+      var checked = totals.match + totals.cleaned + totals.mismatch + totals.missing;
+      segs = ["match", "cleaned", "mismatch", "missing"].map(function (k) { return [k, totals[k], checked]; });
+      legend = segs.map(function (s) {
+        return '<div><span class="sq r-' + s[0] + '"></span><dt>' + RESULT[s[0]] + '</dt><dd style="margin:0"><b class="num">' + fmt(s[1]) + '</b> <small class="num">' + pct(s[1], checked) + '%</small></dd></div>';
+      }).join("") + '<div><small>' + plural(checked, "value") + " checked across " + plural(F.length, "field") + "</small></div>";
+    } else {
+      segs = [["match", outcomes.passed, total], ["mismatch", outcomes.failed, total]];
+      legend = '<div><span class="sq r-match"></span><dt>Captured</dt><dd style="margin:0"><b class="num">' + fmt(outcomes.passed) + '</b></dd></div>' +
+               '<div><span class="sq r-mismatch"></span><dt>Failed</dt><dd style="margin:0"><b class="num">' + fmt(outcomes.failed) + '</b></dd></div>';
+    }
+    $("bar").innerHTML = segs.map(function (s) {
+      return s[1] ? '<span class="r-' + s[0] + '" style="width:' + (100 * s[1] / s[2]) + '%"></span>' : "";
+    }).join("");
+    $("legend").innerHTML = legend;
+    $("foot").innerHTML = "QAlprit Web Capture " + esc(D.version) + ". Keys: <kbd>/</kbd> find, <kbd>j</kbd> <kbd>k</kbd> next and previous record, <kbd>Esc</kbd> close.";
+    $("sort").innerHTML = '<option value="row">In run order</option>' + (C ? '<option value="issues">Most differences first</option>' : "") + '<option value="label">By record name</option>';
+  }
+
+  function drawRail() {
+    $("views").innerHTML = VIEWS.filter(function (v) {
+      return v[0] === "all" || v[0] === "look" || R.some(v[2]);
+    }).map(function (v) {
+      var n = R.filter(v[2]).length;
+      return '<li><button type="button" data-view="' + v[0] + '" aria-pressed="' + (S.view === v[0]) + '"><span class="name">' + v[1] + '</span><span class="count">' + fmt(n) + "</span></button></li>";
+    }).join("");
+    if (!C) { $("fieldBlock").hidden = true; return; }
+    var order = F.map(function (f, j) { return j; }).sort(function (a, b) { return fieldBad[b] - fieldBad[a] || a - b; });
+    var any = order.some(function (j) { return fieldBad[j]; });
+    $("fields").innerHTML = order.map(function (j) {
+      var rate = fieldChecked[j] ? fieldBad[j] / fieldChecked[j] : 0;
+      return '<li><button type="button" data-field="' + j + '" aria-pressed="' + (S.field === j) + '" title="' + esc(F[j].label + ": " + fmt(fieldBad[j]) + " of " + fmt(fieldChecked[j]) + " differ or were not captured") + '"' + (fieldBad[j] ? "" : " disabled") + '>' +
+        '<span class="name">' + esc(F[j].label) + '</span><span class="count">' + (fieldBad[j] ? fmt(fieldBad[j]) : "none") + "</span>" +
+        '<span class="rate"><i style="width:' + (rate * 100) + '%"></i></span></button></li>';
+    }).join("") + (any ? "" : '<li class="hint">Every checked value matches.</li>');
+  }
+
+  function cellTitle(f, c) {
+    if (c[0] === "unchecked") return f.label + ": not checked";
+    if (c[0] === "missing") return f.label + ": expected " + c[1] + ", nothing captured";
+    return f.label + ": " + RESULT[c[0]] + "\nexpected  " + c[1] + "\ncaptured  " + c[2];
+  }
+
+  var list = [];
+  function drawGrid() {
+    list = filtered();
+    var pages = Math.max(1, Math.ceil(list.length / S.size));
+    if (S.page >= pages) S.page = pages - 1;
+    var start = S.page * S.size, slice = list.slice(start, start + S.size);
+    var head = '<thead><tr><th>#</th><th>Record</th><th>Result</th>';
+    if (C) {
+      head += "<th>Differences</th>" + F.map(function (f, j) {
+        return '<th class="f' + (S.field === j ? " on" : "") + '" title="' + esc(f.label) + '"><span>' + esc(f.label) + "</span></th>";
+      }).join("");
+    } else {
+      head += F.map(function (f) { return "<th>" + esc(f.label) + "</th>"; }).join("");
+    }
+    head += "</tr></thead>";
+    var cols = 3 + (C ? 1 + F.length : F.length);
+    var body = slice.map(function (r) {
+      var cls = r.i === S.open ? ' class="sel"' : "";
+      var out = r.outcome;
+      var row = '<tr data-i="' + r.i + '"' + cls + '><td class="n">' + r.n + '</td><td class="label" title="' + esc(r.label) + '">' + esc(r.label) +
+        '</td><td class="res t-' + out + '">' + (OUTCOME[out] || out) + "</td>";
+      if (C) {
+        var names = r.outcome === "failed" ? (r.error || "").replace(/\s+/g, " ").slice(0, 120)
+                  : r.bad.map(function (j) { return F[j].label; }).join(", ");
+        row += '<td class="diffs" title="' + esc(names) + '">' + esc(names) + "</td>";
+        row += r.cells.map(function (c, j) {
+          return '<td class="c' + (S.field === j ? " on" : "") + '" title="' + esc(cellTitle(F[j], c)) + '"><span class="sq r-' + c[0] + '"></span></td>';
+        }).join("");
+      } else {
+        row += r.cells.map(function (c) { return '<td class="v" title="' + esc(c[2]) + '">' + esc(c[2]) + "</td>"; }).join("");
+      }
+      return row + "</tr>";
+    }).join("");
+    if (!slice.length) body = '<tr class="empty"><td colspan="' + cols + '">No records match these filters.</td></tr>';
+    $("grid").innerHTML = head + "<tbody>" + body + "</tbody>";
+
+    $("shown").textContent = list.length === R.length ? plural(R.length, "record") : fmt(list.length) + " of " + plural(R.length, "record");
+    var chip = "";
+    if (S.field >= 0) chip = '<span class="chip">' + esc(F[S.field].label) + ' differs<button type="button" data-clear="field" aria-label="Clear field filter">×</button></span>';
+    $("chip").innerHTML = chip;
+
+    var pager = "";
+    if (list.length) {
+      pager = '<span class="num">' + fmt(start + 1) + "–" + fmt(Math.min(start + S.size, list.length)) + " of " + fmt(list.length) + "</span>";
+      pager += '<span class="pages"><select id="size" aria-label="Records per page">' + [50, 100, 250, 500].map(function (n) {
+        return '<option value="' + n + '"' + (n === S.size ? " selected" : "") + ">" + n + " per page</option>";
+      }).join("") + "</select>";
+      if (pages > 1) {
+        pager += '<button class="btn" type="button" data-page="-1"' + (S.page === 0 ? " disabled" : "") + '>Previous</button>' +
+          '<span class="num">Page ' + (S.page + 1) + " of " + pages + "</span>" +
+          '<button class="btn" type="button" data-page="1"' + (S.page >= pages - 1 ? " disabled" : "") + ">Next</button>";
+      }
+      pager += "</span>";
+    }
+    $("pager").innerHTML = pager;
+  }
+
+  // Character diff between expected and captured, so the changed part stands out.
+  function diff(a, b) {
+    var n = a.length, m = b.length;
+    if (!n || !m || n * m > 160000) return null;
+    var dp = [], i, j;
+    for (i = 0; i <= n; i++) dp.push(new Uint16Array(m + 1));
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--)
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    if (dp[0][0] < Math.max(n, m) * 0.4) return null;
+    var ka = new Array(n), kb = new Array(m);
+    i = 0; j = 0;
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { ka[i] = kb[j] = true; i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++;
+    }
+    return [ka, kb];
+  }
+  function marked(s, keep) {
+    if (!keep) return "<mark>" + esc(s) + "</mark>";
+    var out = "", run = "", inMark = false;
+    for (var i = 0; i < s.length; i++) {
+      var hit = !keep[i];
+      if (hit !== inMark) { out += inMark ? "<mark>" + esc(run) + "</mark>" : esc(run); run = ""; inMark = hit; }
+      run += s[i];
+    }
+    return out + (inMark ? "<mark>" + esc(run) + "</mark>" : esc(run));
+  }
+
+  function openDetail(i) {
+    S.open = i;
+    var r = R[i], pos = list.indexOf(r);
+    var where = pos >= 0 ? "Record " + fmt(pos + 1) + " of " + fmt(list.length) + " in this view" : "Row " + r.n;
+    var html = '<header><h2>' + esc(r.label) + '</h2><div class="nav">' +
+      '<button class="btn" type="button" data-step="-1" title="Previous record (k)"' + (pos <= 0 ? " disabled" : "") + '>Previous</button>' +
+      '<button class="btn" type="button" data-step="1" title="Next record (j)"' + (pos < 0 || pos >= list.length - 1 ? " disabled" : "") + '>Next</button>' +
+      '<button class="btn" type="button" data-close="1" title="Close (Esc)">Close</button></div>' +
+      '<div class="sub">CSV row ' + r.n + "  ·  " + where + '  ·  <span class="t-' + r.outcome + '">' + (OUTCOME[r.outcome] || r.outcome) + "</span></div></header>";
+    if (r.error) html += '<section><h3>Why the capture stopped</h3><div class="err">' + esc(r.error) + "</div></section>";
+    if (F.length) {
+      html += "<section><h3>" + (C ? "Expected and captured values" : "Captured values") + "</h3><table class=\"checks\"><colgroup><col style=\"width:21%\">" +
+        (C ? '<col style="width:31%"><col style="width:31%"><col style="width:17%">' : '<col>') + "</colgroup><thead><tr><th>Field</th>" +
+        (C ? "<th>Expected</th><th>Captured</th><th>Result</th>" : "<th>Value</th>") + "</tr></thead><tbody>";
+      r.cells.forEach(function (c, j) {
+        var f = F[j];
+        if (!C) {
+          html += '<tr><td class="k">' + esc(f.label) + '</td><td class="val">' + (c[2] ? esc(c[2]) : "<em>empty</em>") + "</td></tr>";
+          return;
+        }
+        var exp = c[1] ? esc(c[1]) : "<em>none</em>", cap = c[2] ? esc(c[2]) : "<em>nothing</em>";
+        var expAs = "", capAs = "";
+        if (c[0] === "mismatch") {
+          // When cleanup changed a side, mark the differences between the cleaned values,
+          // so format-only changes (case, punctuation) are not marked.
+          var cleanedUp = c[3] !== c[1] || c[4] !== c[2];
+          var a = cleanedUp ? c[3] : c[1], b = cleanedUp ? c[4] : c[2], d = diff(a, b);
+          if (cleanedUp) {
+            expAs = '<span class="as">reads as ' + marked(a, d && d[0]) + "</span>";
+            capAs = '<span class="as">reads as ' + marked(b, d && d[1]) + "</span>";
+          } else {
+            exp = marked(a, d && d[0]); cap = marked(b, d && d[1]);
+          }
+        } else if (c[0] === "cleaned") {
+          capAs = '<span class="as">both read as ' + esc(c[4]) + "</span>";
+        }
+        html += '<tr class="x-' + c[0] + '"><td class="k">' + esc(f.label) + '</td><td class="val">' + exp + expAs + '</td><td class="val">' + cap + capAs +
+          '</td><td><span class="rs t-' + c[0] + '" title="' + RESULT[c[0]] + '"><span class="sq r-' + c[0] + '"></span>' + SHORT[c[0]] + "</span></td></tr>";
+      });
+      html += "</tbody></table></section>";
+    }
+    if (r.shots.length) {
+      html += '<section class="shots"><h3>Screens (' + r.shots.length + ")</h3>" + r.shots.map(function (s) {
+        return '<figure><a href="' + esc(s.file) + '" target="_blank" rel="noopener"><img loading="lazy" src="' + esc(s.file) + '" alt="' + esc(s.name) + '"></a>' +
+          '<figcaption><span>' + esc(s.name) + '</span><span title="' + esc(s.url) + '">' + esc(s.url) + "</span></figcaption></figure>";
+      }).join("") + "</section>";
+    } else {
+      html += '<section><h3>Screens</h3><p style="margin:0;color:var(--ink-3)">No screenshots for this record.</p></section>';
+    }
+    var panel = $("detail");
+    panel.innerHTML = html;
+    panel.classList.add("open");
+    panel.setAttribute("aria-hidden", "false");
+    panel.scrollTop = 0;
+    $("scrim").style.display = "block";
+    var rows = document.querySelectorAll("#grid tbody tr.sel");
+    for (var k = 0; k < rows.length; k++) rows[k].classList.remove("sel");
+    var tr = document.querySelector('#grid tbody tr[data-i="' + i + '"]');
+    if (tr) { tr.classList.add("sel"); tr.scrollIntoView({ block: "nearest" }); }
+    writeHash();
+  }
+  function closeDetail() {
+    S.open = -1;
+    $("detail").classList.remove("open");
+    $("detail").setAttribute("aria-hidden", "true");
+    $("scrim").style.display = "none";
+    var tr = document.querySelector("#grid tbody tr.sel");
+    if (tr) tr.classList.remove("sel");
+    writeHash();
+  }
+  function step(d) {
+    if (S.open < 0) return;
+    var pos = list.indexOf(R[S.open]) + d;
+    if (pos < 0 || pos >= list.length) return;
+    var page = Math.floor(pos / S.size);
+    if (page !== S.page) { S.page = page; drawGrid(); }
+    openDetail(list[pos].i);
+  }
+
+  function refresh(keepPage) {
+    if (!keepPage) S.page = 0;
+    drawRail();
+    drawGrid();
+    writeHash();
+  }
+
+  function exportCsv() {
+    var q = function (v) { v = String(v == null ? "" : v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var lines = [];
+    if (C) {
+      lines.push(["row", "record", "outcome", "field", "result", "expected", "captured", "error"].join(","));
+      list.forEach(function (r) {
+        var bad = r.cells.map(function (c, j) { return [c, j]; }).filter(function (x) { return BAD[x[0][0]] || r.outcome !== "mismatch"; });
+        if (r.outcome === "match") return;
+        if (!bad.length || r.outcome === "failed" || r.outcome === "no_result") {
+          lines.push([r.n, r.label, r.outcome, "", "", "", "", r.error].map(q).join(","));
+          if (r.outcome !== "mismatch") return;
+        }
+        bad.forEach(function (x) {
+          var c = x[0];
+          if (!BAD[c[0]]) return;
+          lines.push([r.n, r.label, r.outcome, F[x[1]].name, c[0], c[1], c[2], ""].map(q).join(","));
+        });
+      });
+    } else {
+      lines.push(["row", "record", "status", "error"].concat(F.map(function (f) { return f.name; })).map(q).join(","));
+      list.forEach(function (r) {
+        lines.push([r.n, r.label, r.status, r.error].concat(r.cells.map(function (c) { return c[2]; })).map(q).join(","));
+      });
+    }
+    var blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "web-capture-" + D.run_id + (C ? "-differences" : "") + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+  }
+
+  // Events.
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button, tr[data-i]");
+    if (!t) return;
+    if (t.dataset.view) { S.view = t.dataset.view; refresh(); }
+    else if (t.dataset.field) { var j = +t.dataset.field; S.field = S.field === j ? -1 : j; if (S.field >= 0 && S.view === "match") S.view = "all"; refresh(); }
+    else if (t.dataset.clear) { S.field = -1; refresh(); }
+    else if (t.dataset.page) { S.page += +t.dataset.page; drawGrid(); writeHash(); $("grid").scrollIntoView({ block: "start" }); }
+    else if (t.dataset.step) step(+t.dataset.step);
+    else if (t.dataset.close) closeDetail();
+    else if (t.dataset.i) openDetail(+t.dataset.i);
+  });
+  $("scrim").addEventListener("click", closeDetail);
+  $("export").addEventListener("click", exportCsv);
+  var timer;
+  $("q").addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { S.q = $("q").value; drawGrid(); writeHash(); }, 120);
+  });
+  $("sort").addEventListener("change", function () { S.sort = $("sort").value; refresh(); });
+  document.addEventListener("change", function (e) {
+    if (e.target.id === "size") { S.size = +e.target.value; S.page = 0; drawGrid(); writeHash(); }
+  });
+  document.addEventListener("keydown", function (e) {
+    var typing = /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "");
+    if (e.key === "Escape") { if (S.open >= 0) closeDetail(); else if (typing) e.target.blur(); return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "/") { e.preventDefault(); $("q").focus(); }
+    else if (e.key === "j" || e.key === "ArrowDown") { if (S.open >= 0) { e.preventDefault(); step(1); } }
+    else if (e.key === "k" || e.key === "ArrowUp") { if (S.open >= 0) { e.preventDefault(); step(-1); } }
+  });
+
+  readHash();
+  $("q").value = S.q;
+  drawTop();
+  $("sort").value = S.sort;
+  drawRail();
+  drawGrid();
+  if (S.open >= 0) {
+    var pos = list.indexOf(R[S.open]);
+    if (pos >= 0 && Math.floor(pos / S.size) !== S.page) { S.page = Math.floor(pos / S.size); drawGrid(); }
+    openDetail(S.open);
+  }
+})();
+</script>
+</body>
+</html>

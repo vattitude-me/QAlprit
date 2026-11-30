@@ -11,10 +11,14 @@ the identity provider asks for a password, MFA or anything else the script
 cannot answer, the browser stays open for the person to sign in by hand, and
 the run continues once the portal shows its signed-in page.
 
+With a `compare:` block, the values read by `extract` steps are checked
+against a result set CSV, and the report shows which records and fields differ.
+
 Usage:
     python web_capture.py --config capture.yaml
     python web_capture.py --config capture.yaml --check
     python web_capture.py --config capture.yaml --rows 1-3 --fresh-login
+    python web_capture.py --config capture.yaml --report        # rebuild the latest report
 
 See README.md for the config format.
 """
@@ -23,18 +27,23 @@ from __future__ import annotations
 
 import argparse
 import csv
-import html
 import json
 import os
 import re
 import sys
 import time
+import unicodedata
 from datetime import datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Callable
 from urllib.parse import urljoin
 
 import yaml
+
+__version__ = "0.2.0"
+
+REPORT_TEMPLATE = Path(__file__).resolve().parent / "report_template.html"
 
 VAR_RE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
 SECRET_NAME_RE = re.compile(r"(PASS|SECRET|TOKEN|API_?KEY|OTP|PIN)", re.IGNORECASE)
@@ -247,11 +256,16 @@ class Settings:
 
         self.output_root = self.resolve(self.config.get("output_dir", "captures"))
 
+        self.secret_columns = secret_columns
         self.secrets = [v for k, v in self.env.items() if SECRET_NAME_RE.search(k) and v]
         for row in self.rows:
             for key, value in row.items():
                 if value and (key in secret_columns or SECRET_NAME_RE.search(key)):
                     self.secrets.append(value)
+
+        self.compare: Comparison | None = None
+        if self.config.get("compare"):
+            self.compare = Comparison(self.config["compare"], self)
 
     def resolve(self, value: str | Path) -> Path:
         path = Path(value).expanduser()
@@ -283,6 +297,302 @@ class Settings:
             return False
         age_h = (time.time() - self.session_file.stat().st_mtime) / 3600
         return age_h < self.session_max_age_h
+
+
+# --------------------------------------------------------------------------
+# Comparing captured values with a result set
+# --------------------------------------------------------------------------
+
+FIELD_TYPES = ("text", "date", "number", "phone", "email", "address")
+RULE_KEYS = {"column", "type", "ignore_case", "remove", "contains", "day_first", "label"}
+# Checked in order. The first pattern that matches the field name sets its type.
+TYPE_HINTS = (
+    (re.compile(r"e_?mail", re.I), "email"),
+    (re.compile(r"phone|mobile|cell|tel\b|fax", re.I), "phone"),
+    (re.compile(r"birth|dob|date|_on$|_at$", re.I), "date"),
+    (re.compile(r"address|addr|street|postal|postcode|zip", re.I), "address"),
+    (re.compile(r"amount|balance|total|price|qty|quantity|count|limit", re.I), "number"),
+)
+CASELESS_HINT = re.compile(r"status|state|type|category|province|country|city", re.I)
+MONTHS = {name: number for number, names in enumerate((
+    ("jan", "january"), ("feb", "february"), ("mar", "march"), ("apr", "april"),
+    ("may",), ("jun", "june"), ("jul", "july"), ("aug", "august"),
+    ("sep", "sept", "september"), ("oct", "october"), ("nov", "november"), ("dec", "december"),
+), 1) for name in names}
+ADDRESS_WORDS = {
+    "street": "st", "avenue": "ave", "road": "rd", "drive": "dr", "boulevard": "blvd",
+    "court": "ct", "crescent": "cres", "place": "pl", "lane": "ln", "terrace": "terr",
+    "highway": "hwy", "parkway": "pkwy", "square": "sq", "suite": "ste", "apartment": "apt",
+    "north": "n", "south": "s", "east": "e", "west": "w",
+}
+EMAIL_RE = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+RESULTS = ("match", "cleaned", "mismatch", "missing", "unchecked")
+
+
+def infer_type(name: str) -> str:
+    for pattern, kind in TYPE_HINTS:
+        if pattern.search(name):
+            return kind
+    return "text"
+
+
+def parse_date(text: str, day_first: bool = False) -> str | None:
+    """Find one date in text and return it as YYYY-MM-DD, or None."""
+    lowered = text.lower()
+    found = re.search(r"\b(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\b", lowered)
+    if found:
+        year, month, day = (int(g) for g in found.groups())
+    else:
+        found = re.search(r"\b(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})\b", lowered)
+        if found:
+            first, second, year = (int(g) for g in found.groups())
+            if year < 100:
+                year += 2000 if year < 50 else 1900
+            month, day = (second, first) if (day_first or first > 12) else (first, second)
+        else:
+            found = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]{3,9})\.?,?\s+(\d{4})\b", lowered)
+            if found and found.group(2) in MONTHS:
+                day, month, year = int(found.group(1)), MONTHS[found.group(2)], int(found.group(3))
+            else:
+                found = re.search(r"\b([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b", lowered)
+                if not (found and found.group(1) in MONTHS):
+                    return None
+                month, day, year = MONTHS[found.group(1)], int(found.group(2)), int(found.group(3))
+    try:
+        return datetime(year, month, day).strftime("%Y-%m-%d")
+    except ValueError:
+        return None
+
+
+class FieldRule:
+    """How one captured field is checked against its expected column."""
+
+    def __init__(self, name: str, spec: Any, where: str):
+        if spec is None or spec is True:
+            spec = {}
+        if isinstance(spec, str):
+            spec = {"type": spec}
+        if not isinstance(spec, dict):
+            raise CaptureError(f"{where}: give a type such as `date`, or a mapping of options.")
+        unknown = set(spec) - RULE_KEYS
+        if unknown:
+            raise CaptureError(f"{where}: unknown option(s) {sorted(unknown)}. Use {sorted(RULE_KEYS)}.")
+        self.name = name
+        self.column = str(spec.get("column") or name)
+        self.label = str(spec.get("label") or name.replace("_", " ").strip().capitalize())
+        self.type = str(spec.get("type") or infer_type(name))
+        if self.type not in FIELD_TYPES:
+            raise CaptureError(f"{where}: type must be one of {', '.join(FIELD_TYPES)}, not {self.type!r}.")
+        default_caseless = self.type in ("email", "address") or bool(CASELESS_HINT.search(name))
+        self.ignore_case = bool(spec.get("ignore_case", default_caseless))
+        self.contains = bool(spec.get("contains", False))
+        self.day_first = bool(spec.get("day_first", False))
+        remove = spec.get("remove") or []
+        if isinstance(remove, str):
+            remove = [remove]
+        self.remove = []
+        for pattern in remove:
+            try:
+                self.remove.append(re.compile(str(pattern), re.IGNORECASE))
+            except re.error as exc:
+                raise CaptureError(f"{where}.remove: {pattern!r} is not a valid pattern ({exc}).") from None
+
+    def normalise(self, value: str) -> str:
+        text = unicodedata.normalize("NFKC", value or "")
+        for pattern in self.remove:
+            text = pattern.sub(" ", text)
+        text = " ".join(text.split())
+        if self.type == "date":
+            text = parse_date(text, self.day_first) or text
+        elif self.type == "phone":
+            parts = re.split(r"#|\bext\.?|\bx(?=\s*\d)", text, maxsplit=1, flags=re.I)
+            main, ext = parts[0], (parts[1] if len(parts) > 1 else "")
+            digits = re.sub(r"\D", "", main)
+            if len(digits) == 11 and digits.startswith("1"):
+                digits = digits[1:]
+            ext_digits = re.sub(r"\D", "", ext)
+            text = digits + (f"#{ext_digits}" if ext_digits else "") if digits else text
+        elif self.type == "email":
+            found = EMAIL_RE.search(text)
+            text = found.group(0) if found else text
+        elif self.type == "address":
+            words = re.sub(r"[.,;#]", " ", text.lower()).split()
+            text = " ".join(ADDRESS_WORDS.get(word, word) for word in words)
+        elif self.type == "number":
+            cleaned = re.sub(r"[^\d.\-]", "", text.replace(",", ""))
+            try:
+                text = format(Decimal(cleaned).normalize(), "f")
+            except (InvalidOperation, ValueError):
+                pass
+        return text.lower() if self.ignore_case else text
+
+    def check(self, expected: str, captured: str) -> tuple[str, str, str]:
+        """Return (result, expected as compared, captured as compared)."""
+        expected = " ".join((expected or "").split())
+        captured = " ".join((captured or "").split())
+        if not expected:
+            return "unchecked", "", ""
+        if not captured:
+            return "missing", "", ""
+        if expected == captured:
+            return "match", expected, captured
+        want, got = self.normalise(expected), self.normalise(captured)
+        if want == got or (self.contains and want and want in got):
+            return "cleaned", want, got
+        return "mismatch", want, got
+
+
+def extract_names(steps: Any) -> list[str]:
+    names: list[str] = []
+    for step in steps or []:
+        if not isinstance(step, dict):
+            continue
+        if "extract" in step:
+            names.append(str(step["extract"]))
+        for branch in ("then", "else"):
+            names.extend(extract_names(step.get(branch)))
+    return list(dict.fromkeys(names))
+
+
+class Comparison:
+    """The `compare:` block: a result set, the key that joins it to the data
+    rows, and a rule per field."""
+
+    def __init__(self, spec: Any, settings: Settings):
+        if spec is True:
+            spec = {}
+        if not isinstance(spec, dict):
+            raise CaptureError("compare: use `compare: true` or a mapping with expected, key and fields.")
+        unknown = set(spec) - {"expected", "key", "fields"}
+        if unknown:
+            raise CaptureError(f"compare: unknown option(s) {sorted(unknown)}. Use expected, key and fields.")
+        self.settings = settings
+        data_columns = list(settings.rows[0].keys()) if settings.rows and settings.rows[0] else []
+
+        self.expected_path: Path | None = None
+        if spec.get("expected"):
+            self.expected_path = settings.resolve(spec["expected"])
+            self.expected_rows = load_rows(self.expected_path)
+        else:
+            if settings.csv_path is None:
+                raise CaptureError("compare: set `compare.expected` (a result set CSV) or `data.csv`.")
+            self.expected_rows = settings.rows
+        columns = list(self.expected_rows[0].keys())
+        where_csv = self.expected_path.name if self.expected_path else "the data CSV"
+
+        self.key = spec.get("key")
+        if self.expected_path is not None:
+            if not self.key:
+                shared = [c for c in columns if c in data_columns]
+                if not shared:
+                    raise CaptureError(
+                        f"compare.key: {where_csv} and the data CSV share no column. Set `key` to the "
+                        "column that names each record in both files."
+                    )
+                self.key = shared[0]
+            for name, cols in ((where_csv, columns), ("the data CSV", data_columns)):
+                if self.key not in cols:
+                    raise CaptureError(f"compare.key: column {self.key!r} is not in {name}.")
+        elif self.key and self.key not in columns:
+            raise CaptureError(f"compare.key: column {self.key!r} is not in the data CSV.")
+
+        self.index: dict[str, dict[str, str]] | None = None
+        if self.expected_path is not None:
+            self.index = {}
+            for number, row in enumerate(self.expected_rows, 2):
+                value = row.get(self.key, "")
+                if value in self.index:
+                    raise CaptureError(
+                        f"{where_csv} line {number}: {self.key} {value!r} appears twice. Each record "
+                        "needs one expected row."
+                    )
+                self.index[value] = row
+
+        extracted = extract_names(settings.raw_steps)
+        fields = spec.get("fields")
+        if fields is None:
+            fields = {name: {} for name in extracted if name in columns}
+        elif isinstance(fields, list):
+            fields = {str(name): {} for name in fields}
+        if not isinstance(fields, dict) or not fields:
+            raise CaptureError(
+                f"compare: no field to check. Name each `extract` step after a column in {where_csv}, "
+                "or list them under compare.fields."
+            )
+        self.rules: list[FieldRule] = []
+        for name, rule_spec in fields.items():
+            where = f"compare.fields.{name}"
+            rule = FieldRule(str(name), rule_spec, where)
+            if rule.name not in extracted:
+                raise CaptureError(f"{where}: there is no `extract: {rule.name}` step to read it from.")
+            if rule.column not in columns:
+                raise CaptureError(f"{where}: column {rule.column!r} is not in {where_csv}.")
+            self.rules.append(rule)
+        self.secret_fields = {
+            rule.name for rule in self.rules
+            if rule.column in settings.secret_columns or SECRET_NAME_RE.search(rule.column)
+        }
+        if self.expected_path is not None:
+            for row in self.expected_rows:
+                for rule in self.rules:
+                    if rule.name in self.secret_fields and row.get(rule.column):
+                        settings.secrets.append(row[rule.column])
+
+    def expected_for(self, index: int) -> dict[str, str] | None:
+        if self.index is None:
+            return self.settings.rows[index] if index < len(self.settings.rows) else None
+        if index >= len(self.settings.rows):
+            return None
+        return self.index.get(self.settings.rows[index].get(self.key, ""))
+
+    def unused(self, indexes: list[int]) -> int:
+        """Expected rows that no data row in this run points at."""
+        if self.index is None:
+            return 0
+        used = {self.settings.rows[i].get(self.key, "") for i in indexes if i < len(self.settings.rows)}
+        return sum(1 for value in self.index if value not in used)
+
+    def check_row(self, index: int, captured: dict[str, str], status: str,
+                  previous: list[dict] | None = None) -> tuple[str, list[dict]]:
+        expected_row = self.expected_for(index)
+        old = {check["field"]: check for check in previous or []}
+        secrets = self.settings.secrets
+        checks = []
+        for rule in self.rules:
+            if rule.name in self.secret_fields and previous is not None and rule.name in old:
+                # Secret values are masked in the manifest, so keep the result of the live run.
+                checks.append(old[rule.name])
+                continue
+            expected = (expected_row or {}).get(rule.column, "")
+            result, want, got = rule.check(expected, captured.get(rule.name, ""))
+            if expected_row is None or (status == "failed" and rule.name not in captured):
+                # No expected row, or the capture stopped before it read this field.
+                result = "unchecked"
+            checks.append({
+                "field": rule.name,
+                "result": result,
+                "expected": mask_text(expected, secrets),
+                "captured": mask_text(captured.get(rule.name, ""), secrets),
+                "expected_as": mask_text(want, secrets) if result in ("cleaned", "mismatch") else "",
+                "captured_as": mask_text(got, secrets) if result in ("cleaned", "mismatch") else "",
+            })
+        if status == "failed":
+            outcome = "failed"
+        elif expected_row is None:
+            outcome = "no_result"
+        elif any(check["result"] in ("mismatch", "missing") for check in checks):
+            outcome = "mismatch"
+        else:
+            outcome = "match"
+        return outcome, checks
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "expected": self.expected_path.name if self.expected_path else "(data CSV)",
+            "key": self.key or "",
+            "fields": [{"name": r.name, "label": r.label, "type": r.type, "column": r.column}
+                       for r in self.rules],
+        }
 
 
 # --------------------------------------------------------------------------
@@ -380,6 +690,8 @@ class StepRunner:
         self.shot_count = 0
         self.screenshots: list[dict[str, Any]] = []
         self.extracted: dict[str, str] = {}
+        # Unmasked values, kept in memory only, so secret fields can still be compared.
+        self.raw_extracted: dict[str, str] = {}
 
     def run(self, steps: list[dict], where: str = "step") -> None:
         for index, step in enumerate(steps, 1):
@@ -510,7 +822,8 @@ class StepRunner:
             value = loc.get_attribute(str(options["attribute"]), timeout=timeout) or ""
         else:
             value = loc.inner_text(timeout=timeout)
-        value = mask_text(" ".join(value.split()), self.settings.secrets)
+        self.raw_extracted[name] = " ".join(value.split())
+        value = mask_text(self.raw_extracted[name], self.settings.secrets)
         self.extracted[name] = value
         self.log(f"    extract {name} = {value[:80]}")
 
@@ -692,6 +1005,75 @@ def session_works(context: Any, settings: Settings) -> bool:
 # Run
 # --------------------------------------------------------------------------
 
+def comparison_summary(manifest: dict[str, Any]) -> dict[str, dict[str, int]]:
+    results = {key: 0 for key in RESULTS}
+    outcomes = {key: 0 for key in ("match", "mismatch", "failed", "no_result")}
+    for row in manifest["rows"]:
+        outcomes[row.get("outcome", "match")] = outcomes.get(row.get("outcome", "match"), 0) + 1
+        for check in row.get("checks", []):
+            results[check["result"]] += 1
+    return {"results": results, "outcomes": outcomes}
+
+
+def exit_code(manifest: dict[str, Any]) -> int:
+    if manifest.get("failed"):
+        return 1
+    if manifest.get("comparison"):
+        outcomes = comparison_summary(manifest)["outcomes"]
+        if outcomes["mismatch"] or outcomes["no_result"]:
+            return 1
+    return 0
+
+
+def render_report(manifest: dict[str, Any]) -> str:
+    """The run's index.html: one self-contained page with the data inline."""
+    comparison = manifest.get("comparison")
+    if comparison:
+        fields = comparison["fields"]
+    else:
+        names = list(dict.fromkeys(key for row in manifest["rows"] for key in row["extracted"]))
+        fields = [{"name": n, "label": n.replace("_", " ").capitalize(), "type": "text"} for n in names]
+    rows = []
+    for row in manifest["rows"]:
+        if comparison:
+            cells = [[c["result"], c["expected"], c["captured"], c["expected_as"], c["captured_as"]]
+                     for c in row.get("checks", [])]
+        else:
+            cells = [[None, "", row["extracted"].get(f["name"], ""), "", ""] for f in fields]
+        rows.append({
+            "n": row["row"],
+            "label": row["label"],
+            "status": row["status"],
+            "outcome": row.get("outcome") or row["status"],
+            "error": row.get("error", ""),
+            "shots": [{"name": s["name"], "file": f"{row['label']}/{s['file']}", "url": s.get("url", ""),
+                       "title": s.get("title", "")} for s in row["screenshots"]],
+            "cells": cells,
+        })
+    data = {
+        "version": __version__,
+        "run_id": manifest["run_id"],
+        "base_url": manifest["base_url"],
+        "started": manifest.get("started", ""),
+        "finished": manifest.get("finished", ""),
+        "compare": bool(comparison),
+        "expected": (comparison or {}).get("expected", ""),
+        "key": (comparison or {}).get("key", ""),
+        "unused": (comparison or {}).get("unused", 0),
+        "fields": fields,
+        "rows": rows,
+    }
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    try:
+        template = REPORT_TEMPLATE.read_text(encoding="utf-8")
+    except OSError:
+        return ("<!doctype html><meta charset=utf-8><title>Web capture report</title>"
+                "<p>report_template.html is missing next to web_capture.py, so this report could "
+                "not be drawn. The data is in manifest.json and extracted.csv.</p>")
+    title = f"Web capture {manifest['run_id']}"
+    return template.replace("__TITLE__", title).replace("__REPORT_DATA__", payload)
+
+
 def write_outputs(run_dir: Path, manifest: dict[str, Any]) -> None:
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
@@ -704,42 +1086,64 @@ def write_outputs(run_dir: Path, manifest: dict[str, Any]) -> None:
                 writer.writerow([row["row"], row["label"], row["status"],
                                  *[row["extracted"].get(f, "") for f in fields]])
 
-    parts = []
-    for row in manifest["rows"]:
-        shots = "".join(
-            f'<figure><a href="{html.escape(row["label"])}/{html.escape(s["file"])}">'
-            f'<img loading="lazy" src="{html.escape(row["label"])}/{html.escape(s["file"])}" alt=""></a>'
-            f'<figcaption>{html.escape(s["name"])}<br><small>{html.escape(s["url"])}</small></figcaption></figure>'
-            for s in row["screenshots"]
-        )
-        data = "".join(
-            f"<tr><th>{html.escape(k)}</th><td>{html.escape(v)}</td></tr>"
-            for k, v in row["extracted"].items()
-        )
-        error = f'<p class="err">{html.escape(row["error"])}</p>' if row.get("error") else ""
-        parts.append(
-            f'<section><h2>{row["row"]}. {html.escape(row["label"])} '
-            f'<span class="{row["status"]}">{row["status"]}</span></h2>{error}'
-            f'{f"<table>{data}</table>" if data else ""}<div class="grid">{shots}</div></section>'
-        )
-    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Web capture {html.escape(manifest["run_id"])}</title>
-<style>
-:root{{--bg:#f3f6f9;--fg:#0f172a;--card:#fff;--line:#d6dde5;--accent:#0f766e;--bad:#b42318}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#090e1a;--fg:#e2e8f0;--card:#111827;--line:#263244;--accent:#2dd4bf;--bad:#f97066}}}}
-body{{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}}
-h1{{font-size:20px}} h2{{font-size:16px}} section{{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0}}
-.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}}
-figure{{margin:0}} img{{width:100%;border:1px solid var(--line);border-radius:4px}}
-figcaption small{{opacity:.7;word-break:break-all}} .passed{{color:var(--accent)}} .failed,.err{{color:var(--bad)}}
-table{{border-collapse:collapse;margin:8px 0}} th,td{{text-align:left;padding:4px 12px 4px 0;border-bottom:1px solid var(--line)}}
-</style></head><body>
-<h1>Web capture {html.escape(manifest["run_id"])}</h1>
-<p>{html.escape(manifest["base_url"])} · {manifest["passed"]} passed, {manifest["failed"]} failed · {html.escape(manifest["started"])}</p>
-{''.join(parts)}
-</body></html>"""
-    (run_dir / "index.html").write_text(page, encoding="utf-8")
+    if manifest.get("comparison"):
+        with (run_dir / "comparison.csv").open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(["row", "label", "outcome", "field", "result", "expected", "captured"])
+            for row in manifest["rows"]:
+                for check in row.get("checks", []):
+                    writer.writerow([row["row"], row["label"], row.get("outcome", ""), check["field"],
+                                     check["result"], check["expected"], check["captured"]])
+
+    (run_dir / "index.html").write_text(render_report(manifest), encoding="utf-8")
+
+
+def print_comparison(manifest: dict[str, Any], log: Callable[[str], None]) -> None:
+    comparison = manifest.get("comparison")
+    if not comparison:
+        return
+    summary = comparison_summary(manifest)
+    results, outcomes = summary["results"], summary["outcomes"]
+    checked = results["match"] + results["cleaned"] + results["mismatch"] + results["missing"]
+    log(f"Compared {len(comparison['fields'])} fields with {comparison['expected']}: "
+        f"{outcomes['match']} of {len(manifest['rows'])} records match.")
+    log(f"  {checked} values checked: {results['match']} same, {results['cleaned']} same after "
+        f"cleanup, {results['mismatch']} different, {results['missing']} not captured.")
+    if outcomes["no_result"]:
+        n = outcomes['no_result']
+        log(f"  {n} record{' has' if n == 1 else 's have'} no row in {comparison['expected']}.")
+    if comparison.get("unused"):
+        log(f"  {comparison['unused']} rows in {comparison['expected']} are not in this run.")
+
+
+def find_run_dir(settings: Settings, target: str) -> Path:
+    if target and target != "latest":
+        path = Path(target).expanduser()
+        for candidate in (path, settings.output_root / target):
+            if (candidate / "manifest.json").is_file():
+                return candidate.resolve()
+        raise CaptureError(f"No run at {target}. Give a folder under {settings.output_root} or its run id.")
+    runs = sorted(p for p in settings.output_root.glob("*/manifest.json")) if settings.output_root.is_dir() else []
+    if not runs:
+        raise CaptureError(f"No runs in {settings.output_root} yet.")
+    return runs[-1].parent
+
+
+def rebuild_report(settings: Settings, target: str) -> int:
+    run_dir = find_run_dir(settings, target)
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    if settings.compare:
+        for row in manifest["rows"]:
+            row["outcome"], row["checks"] = settings.compare.check_row(
+                int(row["row"]) - 1, row.get("extracted", {}), row["status"], row.get("checks"))
+        manifest["comparison"] = {
+            **settings.compare.describe(),
+            "unused": settings.compare.unused([int(r["row"]) - 1 for r in manifest["rows"]]),
+        }
+    write_outputs(run_dir, manifest)
+    print_comparison(manifest, print)
+    print(f"Open {run_dir / 'index.html'}")
+    return exit_code(manifest)
 
 
 def check_only(settings: Settings) -> int:
@@ -752,10 +1156,26 @@ def check_only(settings: Settings) -> int:
     if settings.mode in ("auto", "sso") and not settings.login.get("sso_steps"):
         has_email = bool(settings.login.get("email") or settings.env.get("SSO_EMAIL"))
         print(f"SSO email: {'set' if has_email else 'NOT SET (add SSO_EMAIL to .env)'}")
+    compare = settings.compare
+    if compare:
+        source = compare.describe()["expected"]
+        joined = f" joined on {compare.key}" if compare.index is not None else ""
+        print(f"Compare: {len(compare.rules)} fields with {source}{joined}")
+        for rule in compare.rules:
+            extra = "" if rule.column == rule.name else f" (column {rule.column})"
+            print(f"  {rule.name}{extra}: {rule.type}{', any case' if rule.ignore_case else ''}")
+    no_expected = 0
     for index in settings.selected:
         label, steps = settings.row_steps(index, run_id)
         validate_steps(steps)
-        print(f"  row {index + 1}: {label} ({len(steps)} steps) ok")
+        note = ""
+        if compare and compare.expected_for(index) is None:
+            no_expected += 1
+            note = f", no row in {compare.describe()['expected']}"
+        print(f"  row {index + 1}: {label} ({len(steps)} steps{note}) ok")
+    if no_expected:
+        print(f"{no_expected} row{' has' if no_expected == 1 else 's have'} no expected values. "
+              "They are captured but not checked.")
     print("All rows resolve.")
     return 0
 
@@ -833,14 +1253,21 @@ def run(settings: Settings) -> int:
                     log(f"  FAILED: {error}")
                 finally:
                     page.close()
-                manifest["rows"].append({
+                entry: dict[str, Any] = {
                     "row": index + 1,
                     "label": label,
                     "status": status,
                     "error": error,
                     "screenshots": runner.screenshots,
                     "extracted": runner.extracted,
-                })
+                }
+                if settings.compare:
+                    entry["outcome"], entry["checks"] = settings.compare.check_row(
+                        index, runner.raw_extracted, status)
+                    differ = [c["field"] for c in entry["checks"] if c["result"] in ("mismatch", "missing")]
+                    if status == "passed" and differ:
+                        log(f"  differs from the result set: {', '.join(differ)}")
+                manifest["rows"].append(entry)
                 if status == "failed" and stop_on_error:
                     log("Stopping because stop_on_error is on.")
                     break
@@ -854,17 +1281,21 @@ def run(settings: Settings) -> int:
         manifest["finished"] = datetime.now().isoformat(timespec="seconds")
         manifest["passed"] = sum(1 for r in manifest["rows"] if r["status"] == "passed")
         manifest["failed"] = sum(1 for r in manifest["rows"] if r["status"] == "failed")
+        if settings.compare:
+            manifest["comparison"] = {**settings.compare.describe(),
+                                      "unused": settings.compare.unused(settings.selected)}
         write_outputs(run_dir, manifest)
-        log(f"Done. {manifest['passed']} passed, {manifest['failed']} failed.")
+        log(f"Done. {manifest['passed']} captured, {manifest['failed']} failed.")
+        print_comparison(manifest, log)
         log(f"Open {run_dir / 'index.html'}")
         log_file.close()
-    return 0 if manifest["failed"] == 0 else 1
+    return exit_code(manifest)
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="web_capture",
-        description="QAlprit Web Capture: click through a web portal and save screenshots.",
+        description="QAlprit Web Capture: click through a web portal, save screenshots and check values.",
     )
     parser.add_argument("--config", "-c", default="capture.yaml", help="Steps file (default: capture.yaml)")
     parser.add_argument("--env", help="Path to the .env file (default: .env next to the config)")
@@ -874,6 +1305,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--fresh-login", action="store_true", help="Ignore the saved session and sign in again")
     parser.add_argument("--headless", action="store_true", help="Hide the browser (manual sign-in still opens a window)")
     parser.add_argument("--check", action="store_true", help="Check the config and CSV without opening a browser")
+    parser.add_argument("--report", nargs="?", const="latest", metavar="RUN",
+                        help="Rebuild the report and comparison for a past run (default: the latest)")
+    parser.add_argument("--version", action="version", version=f"QAlprit Web Capture {__version__}")
     return parser
 
 
@@ -883,6 +1317,8 @@ def main(argv: list[str] | None = None) -> int:
         settings = Settings(Path(args.config), args)
         if args.check:
             return check_only(settings)
+        if args.report:
+            return rebuild_report(settings, args.report)
         if args.fresh_login and settings.session_file.is_file():
             settings.session_file.unlink()
         return run(settings)

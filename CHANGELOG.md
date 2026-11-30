@@ -25,6 +25,35 @@ Ideas planned for a later release. Nothing here ships yet.
 
 ---
 
+## [web-capture v0.2.0] - 2026-11-29
+
+A release of the standalone web capture tool only. The PyPI package, the Workbench and the desktop installers do not change. The GitHub release is tagged `web-capture-v0.2.0` and attaches `qalprit-web-capture-0.2.0.zip`.
+
+### Compare captured values with a result set (`tools/web-capture/web_capture.py`)
+- New `compare` block: give it `expected` (a CSV of the values each record should show) and a `key` column that joins it to the data CSV. Each `extract` step named after a column is checked. Without `expected`, the expected values come from columns in the data CSV.
+- Each field has a type, picked from its name or set by hand: `text`, `date`, `phone`, `email`, `address` or `number`. Both sides are cleaned for their type before they are compared, so `January 20, 1979 (aged 47 years)` matches `01/20/1979`, `ada@example.com (Verified)` matches `ADA@EXAMPLE.COM`, and `(416) 555-0142` matches `416-555-0142`. Options per field: `column`, `label`, `ignore_case`, `remove`, `contains`, `day_first`.
+- Every value is Same, Same after cleanup, Different, Not captured or Not checked. A record is a match, differs, failed to capture, or has no expected row. Fields a failed capture never reached count as Not checked, so they do not hide real blanks.
+- New `comparison.csv` with one line per record and field. The exit code is now 1 when a value differs or a record has no expected row, as well as when a capture fails.
+- `--report [RUN]` rebuilds a run's report and comparison from its `manifest.json` and the current result set and rules, without a browser. `--version` prints the tool's version. `--check` lists the compare rules and the rows with no expected row.
+
+### A report built for long runs (`tools/web-capture/report_template.html`)
+- The report is a new single page with the run's data inside it, so it opens from disk. It opens on how many records match and what the rest need, with a bar for Same, Same after cleanup, Different and Not captured.
+- Records are filtered by result and by field, with a count of differences per field. Each record is one row with a square per field, so a field that is wrong everywhere shows as a column. Search, sort by most differences, and pages of 50 to 500 records keep long runs quick. A 100-record run on the demo portal takes under two minutes.
+- A record opens beside the list with its expected and captured values, the characters that differ marked, what both sides read as after cleanup, the capture error, and its screenshots (loaded only when opened). `j` and `k` step through the view, `/` searches, and the address bar keeps the view so a link opens the same record. Download CSV saves the differences in the current view. Light and dark follow the system.
+
+### Samples
+- `samples/demo-portal/` is a static portal with 46 made-up people and a sign-in page that takes any email. `samples/capture.yaml` now opens each profile, saves an element screenshot, reads seven fields by their labels and compares them with `samples/expected.csv`. `samples/sample-run/` is that run over 48 records: 37 match, 8 differ, 2 are not in the portal and 1 has no expected row.
+- The README walks through the demo, the compare rules and the report, with screenshots.
+
+### Release workflow
+- `publish.yml` now runs the PyPI and installer jobs only for `vX.Y.Z` releases, so a `web-capture-v*` release does not publish QAlprit.
+
+### Lessons learned
+- Real result sets and portal pages write the same value differently (dates with an age, emails with a badge, phone formats, abbreviated streets). An exact comparison flagged almost every record, so cleanup by field type is the default and the report shows both the raw and the cleaned values.
+- A sample built from a real capture would have put client names, ids and a client host in the repo. The demo portal and its data are made up instead.
+
+---
+
 ## [v0.1.51] - 2026-11-27
 
 ### Screen capture for AI-driven catalogs (`scripts/screen_capture.py`)

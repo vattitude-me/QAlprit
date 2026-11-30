@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Profile - Demo People Portal</title><link rel="stylesheet" href="style.css">
+<script src="portal.js"></script><script src="people.js"></script></head>
+<body>
+<div id="app"></div>
+<script>
+var id = new URLSearchParams(location.search).get("id") || "";
+var p = window.PEOPLE[id];
+var body;
+if (!p) {
+  body = '<div class="card"><h1>Person not found</h1><p class="muted">No one has the id ' + esc(id) + '.</p></div>';
+} else {
+  var rows = [["First Name", p.first_name], ["Last Name", p.last_name], ["Date of Birth", p.date_of_birth],
+              ["Email", p.email], ["Phone", p.phone], ["Address", p.address], ["Status", p.status]];
+  body = '<div class="card" id="profile"><h1>' + esc(p.first_name + " " + p.last_name) + '</h1><p class="muted">Person ' + esc(id) + '</p>' +
+    '<dl class="props">' + rows.map(function (r) {
+      return '<dt><span>' + r[0] + '</span></dt><dd><span class="copy">' + esc(r[1]) + '</span></dd>';
+    }).join("") + '</dl></div>';
+}
+document.getElementById("app").innerHTML = header("profile") + "<main>" + body + "</main>";
+document.title = (p ? p.first_name + " " + p.last_name : "Not found") + " - Demo People Portal";
+</script>
+</body>
+</html>

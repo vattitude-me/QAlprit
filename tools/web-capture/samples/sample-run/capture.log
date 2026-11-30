@@ -1,49 +1,532 @@
-Signing in at https://portal.example.com/login
+Signing in at http://localhost:8000/login.html
   Trying SSO.
-  Entered the SSO email on https://portal.example.com/login
+  Entered the SSO email on http://localhost:8000/login.html
   Signed in.
   Session saved to ./auth/session.json (reused for 8 h).
-Row 1: C-1
-    goto https://portal.example.com/customers
-    saved 01_customer-list.png
-    fill placeholder=Search customers = Ada Lovelace
-    press Enter
-    wait for text=Ada Lovelace
-    saved 02_search-results.png
-    click role=link, name=Ada Lovelace
-    wait for h1
+Row 1: P-1001
+    goto http://localhost:8000/profile.html?id=P-1001
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Ada
+    extract last_name = Lovelace
+    extract date_of_birth = January 20, 1979 (aged 47 years)
+    extract email = ada.lovelace@example.com (Verified)
+    extract phone = 416-555-0146
+    extract address = 972 Lakeshore Boulevard Calgary AB T2P 2R2
+    extract status = Closed
+Row 2: P-1002
+    goto http://localhost:8000/profile.html?id=P-1002
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Grace
+    extract last_name = Liskov
+    extract date_of_birth = April 6, 1969 (aged 57 years)
+    extract email = grace.liskov@example.com
+    extract phone = (416) 555-0154
+    extract address = 40 King Street Calgary AB T2P 4C9
     extract status = Active
-    saved 03_customer-detail.png
-    if visible role=button, name=Dismiss: yes
-    click role=button, name=Dismiss
-    if visible role=tab, name=Billing: no
-Row 2: C-2
-    goto https://portal.example.com/customers
-    saved 01_customer-list.png
-    fill placeholder=Search customers = Grace Hopper
-    press Enter
-    wait for text=Grace Hopper
-    saved 02_search-results.png
-    click role=link, name=Grace Hopper
-    wait for h1
-    extract status = Suspended
-    saved 03_customer-detail.png
-    if visible role=button, name=Dismiss: yes
-    click role=button, name=Dismiss
-    if visible role=tab, name=Billing: no
-Row 3: C-3
-    goto https://portal.example.com/customers
-    saved 01_customer-list.png
-    fill placeholder=Search customers = Alan Turing
-    press Enter
-    wait for text=Alan Turing
-    saved 02_search-results.png
-    click role=link, name=Alan Turing
-    wait for h1
+Row 3: P-1003
+    goto http://localhost:8000/profile.html?id=P-1003
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Alan
+    extract last_name = Backus
+    extract date_of_birth = January 11, 1970 (aged 56 years)
+    extract email = alan.backus@example.com (Verified)
+    extract phone = (416) 555-0171
+    extract address = 647 Maple Street Halifax NS B3H 1H1
     extract status = Active
-    saved 03_customer-detail.png
-    if visible role=button, name=Dismiss: yes
-    click role=button, name=Dismiss
-    if visible role=tab, name=Billing: no
-Done. 3 passed, 0 failed.
-Open captures/20261127-082135/index.html
+Row 4: P-1004
+    goto http://localhost:8000/profile.html?id=P-1004
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Katherine
+    extract last_name = Easley
+    extract date_of_birth = July 5, 1998 (aged 28 years)
+    extract email = katherine.easley@example.com (Verified)
+    extract phone = (416) 555-0147
+    extract address = 122 Cedar Avenue Unit 1772 Halifax NS B3H 3D4
+    extract status = Active
+Row 5: P-1005
+    goto http://localhost:8000/profile.html?id=P-1005
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Linus
+    extract last_name = Diffie
+    extract date_of_birth = May 8, 1955 (aged 71 years)
+    extract email = linus.diffie@example.com
+    extract phone = +1 416 555 0159
+    extract address = 635 Queen Street Unit 1494 Calgary AB T2P 7Y6
+    extract status = Closed
+Row 6: P-1006
+    goto http://localhost:8000/profile.html?id=P-1006
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Margaret
+    extract last_name = Johnson
+    extract date_of_birth = November 22, 1976 (aged 49 years)
+    extract email = margaret.johnson@example.com
+    extract phone = 416-555-0167
+    extract address = 256 Lakeshore Boulevard Vancouver BC V6B 2S5
+    extract status = Active
+Row 7: P-1007
+    goto http://localhost:8000/profile.html?id=P-1007
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Dennis
+    extract last_name = Knuth
+    extract date_of_birth = April 8, 1990 (aged 36 years)
+    extract email = dennis.knuth@example.com (Verified)
+    extract phone = 416-555-0119
+    extract address = 296 King Street Toronto ON M5V 3Y6
+    extract status = Active
+Row 8: P-1008
+    goto http://localhost:8000/profile.html?id=P-1008
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Barbara
+    extract last_name = Clarke
+    extract date_of_birth = December 18, 1956 (aged 69 years)
+    extract email = barbara.clarke@example.com
+    extract phone = +1 416 555 0108
+    extract address = 784 Harbour Road Montreal QC H2X 8S8
+    extract status = Active
+Row 9: P-1009
+    goto http://localhost:8000/profile.html?id=P-1009
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Edsger
+    extract last_name = Lamport
+    extract date_of_birth = October 31, 1955 (aged 71 years)
+    extract email = edsger.lamport@example.com (Verified)
+    extract phone = +1 416 555 0185
+    extract address = 64 Cedar Avenue Unit 1284 Vancouver BC V6B 8J7
+    extract status = Active
+Row 10: P-1010
+    goto http://localhost:8000/profile.html?id=P-1010
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Frances
+    extract last_name = Conway
+    extract date_of_birth = November 21, 1981 (aged 44 years)
+    extract email = frances.conway@example.com
+    extract phone = +1 416 555 0150
+    extract address = 174 King Street Calgary AB T2P 5E4
+    extract status = Active
+  differs from the result set: status
+Row 11: P-1011
+    goto http://localhost:8000/profile.html?id=P-1011
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Donald
+    extract last_name = Ritchie
+    extract date_of_birth = March 25, 1957 (aged 69 years)
+    extract email = donald.ritchie@example.com
+    extract phone = 416-555-0135
+    extract address = 172 Birch Crescent Calgary AB T2P 3N9
+    extract status = Active
+Row 12: P-1012
+    goto http://localhost:8000/profile.html?id=P-1012
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Radia
+    extract last_name = Lamarr
+    extract date_of_birth = February 18, 1984 (aged 42 years)
+    extract email = radia.lamarr@example.com
+    extract phone = (416) 555-0101
+    extract address = 238 Lakeshore Boulevard Toronto ON M5V 4V4
+    extract status = Active
+Row 13: P-1013
+    goto http://localhost:8000/profile.html?id=P-1013
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Ken
+    extract last_name = Stroustrup
+    extract date_of_birth = July 28, 1973 (aged 53 years)
+    extract email = ken.stroustrup@example.com
+    extract phone = 416-555-0116
+    extract address = 290 Maple Street Unit 959 Ottawa ON K1P 6T6
+    extract status = Pending review
+Row 14: P-1014
+    goto http://localhost:8000/profile.html?id=P-1014
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Hedy
+    extract last_name = Goldberg
+    extract date_of_birth = November 5, 1954 (aged 71 years)
+    extract email = hedy.goldberg@example.com (Verified)
+    extract phone = (416) 555-0107
+    extract address = 469 Elm Drive Calgary AB T2P 2P7
+    extract status = Active
+  differs from the result set: address
+Row 15: P-1015
+    goto http://localhost:8000/profile.html?id=P-1015
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = John
+    extract last_name = Turing
+    extract date_of_birth = July 13, 1989 (aged 37 years)
+    extract email = john.turing@example.com
+    extract phone = 416-555-0168
+    extract address = 168 King Street Montreal QC H2X 2A3
+    extract status = Active
+Row 16: P-1016
+    goto http://localhost:8000/profile.html?id=P-1016
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Shafi
+    extract last_name = Allen
+    extract date_of_birth = April 15, 1952 (aged 74 years)
+    extract email = shafi.allen@example.com (Verified)
+    extract phone = +1 416 555 0160
+    extract address = 74 Queen Street Halifax NS B3H 5L6
+    extract status = Active
+Row 17: P-1017
+    goto http://localhost:8000/profile.html?id=P-1017
+    wait for #profile
+  FAILED: step 2 wait_for #profile failed: Locator.wait_for: Timeout 10000ms exceeded.
+Row 18: P-1018
+    goto http://localhost:8000/profile.html?id=P-1018
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Joan
+    extract last_name = Keller
+    extract date_of_birth = June 26, 1964 (aged 62 years)
+    extract email = joan.keller@example.com (Verified)
+    extract phone = 416-555-0103
+    extract address = 530 Maple Street Ottawa ON K1P 3W9
+    extract status = Pending review
+Row 19: P-1019
+    goto http://localhost:8000/profile.html?id=P-1019
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Niklaus
+    extract last_name = Sutherland
+    extract date_of_birth = March 2, 1958 (aged 68 years)
+    extract email = niklaus.sutherland@example.com
+    extract phone = +1 416 555 0168
+    extract address = 714 Cedar Avenue Halifax NS B3H 6Y4
+    extract status = Pending review
+Row 20: P-1020
+    goto http://localhost:8000/profile.html?id=P-1020
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Sophie
+    extract last_name = Hamilton
+    extract date_of_birth = January 4, 1970 (aged 56 years)
+    extract email = sophie.hamilton@example.com
+    extract phone = (416) 555-0163
+    extract address = 629 Queen Street Ottawa ON K1P 4G9
+    extract status = Active
+Row 21: P-1021
+    goto http://localhost:8000/profile.html?id=P-1021
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Bjarne
+    extract last_name = Thompson
+    extract date_of_birth = January 25, 1975 (aged 51 years)
+    extract email = bjarne.thompson@example.com (Verified)
+    extract phone = (416) 555-0146
+    extract address = 485 Cedar Avenue Unit 1519 Ottawa ON K1P 6O6
+    extract status = Active
+  differs from the result set: email, phone
+Row 22: P-1022
+    goto http://localhost:8000/profile.html?id=P-1022
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Annie
+    extract last_name = Wilson
+    extract date_of_birth = March 4, 1992 (aged 34 years)
+    extract email = annie.wilson@example.com
+    extract phone = (416) 555-0182
+    extract address = 203 Harbour Road Unit 1089 Ottawa ON K1P 1P6
+    extract status = Active
+Row 23: P-1023
+    goto http://localhost:8000/profile.html?id=P-1023
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Guido
+    extract last_name = Cerf
+    extract date_of_birth = November 9, 1984 (aged 41 years)
+    extract email = guido.cerf@example.com
+    extract phone = 
+    extract address = 803 Queen Street Calgary AB T2P 6C7
+    extract status = Active
+  differs from the result set: phone
+Row 24: P-1024
+    goto http://localhost:8000/profile.html?id=P-1024
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Mary
+    extract last_name = Hopper
+    extract date_of_birth = April 2, 1964 (aged 62 years)
+    extract email = mary.hopper@example.com
+    extract phone = 416-555-0178
+    extract address = 176 Lakeshore Boulevard Unit 410 Toronto ON M5V 8Z3
+    extract status = Closed
+Row 25: P-1025
+    goto http://localhost:8000/profile.html?id=P-1025
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Leslie
+    extract last_name = Dijkstra
+    extract date_of_birth = June 9, 1981 (aged 45 years)
+    extract email = leslie.dijkstra@example.com
+    extract phone = (416) 555-0155
+    extract address = 161 Lakeshore Boulevard Unit 130 Toronto ON M5V 2Q3
+    extract status = Active
+Row 26: P-1026
+    goto http://localhost:8000/profile.html?id=P-1026
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Evelyn
+    extract last_name = Goldwasser
+    extract date_of_birth = July 6, 1952 (aged 74 years)
+    extract email = evelyn.goldwasser@example.com (Verified)
+    extract phone = 416-555-0153
+    extract address = 259 Queen Street Montreal QC H2X 6I9
+    extract status = Active
+Row 27: P-1027
+    goto http://localhost:8000/profile.html?id=P-1027
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Vint
+    extract last_name = van Rossum
+    extract date_of_birth = September 27, 1981 (aged 45 years)
+    extract email = vint.vanrossum@example.com (Verified)
+    extract phone = (416) 555-0168
+    extract address = 921 Birch Crescent Unit 1295 Vancouver BC V6B 7Q3
+    extract status = Active
+  differs from the result set: date_of_birth
+Row 28: P-1028
+    goto http://localhost:8000/profile.html?id=P-1028
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Adele
+    extract last_name = Sammet
+    extract date_of_birth = June 27, 1989 (aged 37 years)
+    extract email = adele.sammet@example.com (Verified)
+    extract phone = +1 416 555 0179
+    extract address = 797 Lakeshore Boulevard Halifax NS B3H 3E8
+    extract status = Active
+Row 29: P-1029
+    goto http://localhost:8000/profile.html?id=P-1029
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Whitfield
+    extract last_name = Torvalds
+    extract date_of_birth = July 3, 1996 (aged 30 years)
+    extract email = whitfield.torvalds@example.com (Verified)
+    extract phone = 416-555-0105
+    extract address = 545 Birch Crescent Toronto ON M5V 4G5
+    extract status = Active
+Row 30: P-1030
+    goto http://localhost:8000/profile.html?id=P-1030
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Jean
+    extract last_name = Perlman
+    extract date_of_birth = July 2, 1952 (aged 74 years)
+    extract email = jean.perlman@example.com (Verified)
+    extract phone = 416-555-0125
+    extract address = 780 King Street Unit 767 Calgary AB T2P 9T9
+    extract status = Active
+Row 31: P-1031
+    goto http://localhost:8000/profile.html?id=P-1031
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Ivan
+    extract last_name = Wirth
+    extract date_of_birth = November 20, 1992 (aged 33 years)
+    extract email = ivan.wirth@example.com (Verified)
+    extract phone = +1 416 555 0117
+    extract address = 521 Queen Street Vancouver BC V6B 9G8
+    extract status = Active
+  differs from the result set: first_name
+Row 32: P-1032
+    goto http://localhost:8000/profile.html?id=P-1032
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Lynn
+    extract last_name = Boyd
+    extract date_of_birth = May 8, 1978 (aged 48 years)
+    extract email = lynn.boyd@example.com
+    extract phone = 416-555-0199
+    extract address = 76 Queen Street Calgary AB T2P 5Z2
+    extract status = Active
+Row 33: P-1033
+    goto http://localhost:8000/profile.html?id=P-1033
+    wait for #profile
+  FAILED: step 2 wait_for #profile failed: Locator.wait_for: Timeout 10000ms exceeded.
+Row 34: P-1034
+    goto http://localhost:8000/profile.html?id=P-1034
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Grace
+    extract last_name = Liskov
+    extract date_of_birth = April 4, 1996 (aged 30 years)
+    extract email = grace.liskov@example.com (Verified)
+    extract phone = +1 416 555 0102
+    extract address = 415 Harbour Road Calgary AB T2P 6C6
+    extract status = Active
+Row 35: P-1035
+    goto http://localhost:8000/profile.html?id=P-1035
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Alan
+    extract last_name = Backus
+    extract date_of_birth = August 16, 1951 (aged 75 years)
+    extract email = alan.backus@example.com (Verified)
+    extract phone = +1 416 555 0129
+    extract address = 395 Harbour Road Halifax NS B3H 9C2
+    extract status = Active
+Row 36: P-1036
+    goto http://localhost:8000/profile.html?id=P-1036
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Katherine
+    extract last_name = Easley
+    extract date_of_birth = July 21, 1953 (aged 73 years)
+    extract email = katherine.easley@example.com (Verified)
+    extract phone = 416-555-0151
+    extract address = 929 Lakeshore Boulevard Montreal QC H2X 7V5
+    extract status = Active
+Row 37: P-1037
+    goto http://localhost:8000/profile.html?id=P-1037
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Linus
+    extract last_name = Diffie
+    extract date_of_birth = May 17, 1994 (aged 32 years)
+    extract email = linus.diffie@example.com (Verified)
+    extract phone = +1 416 555 0134
+    extract address = 719 Harbour Road Toronto ON M5V 3N2
+    extract status = Active
+Row 38: P-1038
+    goto http://localhost:8000/profile.html?id=P-1038
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Margaret
+    extract last_name = Johnson
+    extract date_of_birth = July 7, 1957 (aged 69 years)
+    extract email = margaret.johnson@example.com
+    extract phone = +1 416 555 0170
+    extract address = 624 Queen Street Toronto ON M5V 8A6
+    extract status = Active
+  differs from the result set: address
+Row 39: P-1039
+    goto http://localhost:8000/profile.html?id=P-1039
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Dennis
+    extract last_name = Knuth
+    extract date_of_birth = August 5, 1961 (aged 65 years)
+    extract email = dennis.knuth@example.com (Verified)
+    extract phone = (416) 555-0139
+    extract address = 46 Queen Street Toronto ON M5V 1F4
+    extract status = Active
+Row 40: P-1040
+    goto http://localhost:8000/profile.html?id=P-1040
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Barbara
+    extract last_name = Clarke
+    extract date_of_birth = January 6, 1976 (aged 50 years)
+    extract email = barbara.clarke@example.com (Verified)
+    extract phone = (416) 555-0102
+    extract address = 458 Lakeshore Boulevard Montreal QC H2X 5B1
+    extract status = Pending review
+Row 41: P-1041
+    goto http://localhost:8000/profile.html?id=P-1041
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Edsger
+    extract last_name = Lamport
+    extract date_of_birth = February 19, 1996 (aged 30 years)
+    extract email = edsger.lamport@example.com
+    extract phone = +1 416 555 0169
+    extract address = 488 Queen Street Unit 318 Calgary AB T2P 7V8
+    extract status = Active
+Row 42: P-1042
+    goto http://localhost:8000/profile.html?id=P-1042
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Frances
+    extract last_name = Conway
+    extract date_of_birth = April 22, 1969 (aged 57 years)
+    extract email = frances.conway@example.com (Verified)
+    extract phone = 416-555-0106
+    extract address = 237 Harbour Road Unit 1548 Ottawa ON K1P 3M6
+    extract status = Active
+Row 43: P-1043
+    goto http://localhost:8000/profile.html?id=P-1043
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Donald
+    extract last_name = Ritchie
+    extract date_of_birth = December 6, 1972 (aged 53 years)
+    extract email = donald.ritchie@example.com (Verified)
+    extract phone = (416) 555-0176
+    extract address = 443 Lakeshore Boulevard Unit 274 Toronto ON M5V 7Q5
+    extract status = Active
+Row 44: P-1044
+    goto http://localhost:8000/profile.html?id=P-1044
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Radia
+    extract last_name = Lamarr
+    extract date_of_birth = March 22, 1991 (aged 35 years)
+    extract email = radia.lamarr@example.com (Verified)
+    extract phone = +1 416 555 0170
+    extract address = 191 Lakeshore Boulevard Montreal QC H2X 5L6
+    extract status = Active
+  differs from the result set: phone
+Row 45: P-1045
+    goto http://localhost:8000/profile.html?id=P-1045
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Ken
+    extract last_name = Stroustrup
+    extract date_of_birth = July 19, 1969 (aged 57 years)
+    extract email = ken.stroustrup@example.com (Verified)
+    extract phone = (416) 555-0164
+    extract address = 367 Lakeshore Boulevard Toronto ON M5V 2P5
+    extract status = Active
+Row 46: P-1046
+    goto http://localhost:8000/profile.html?id=P-1046
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Hedy
+    extract last_name = Goldberg
+    extract date_of_birth = February 25, 1958 (aged 68 years)
+    extract email = hedy.goldberg@example.com (Verified)
+    extract phone = (416) 555-0138
+    extract address = 272 King Street Unit 919 Ottawa ON K1P 1M1
+    extract status = Active
+Row 47: P-1047
+    goto http://localhost:8000/profile.html?id=P-1047
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = John
+    extract last_name = Turing
+    extract date_of_birth = June 23, 1997 (aged 29 years)
+    extract email = john.turing@example.com (Verified)
+    extract phone = 416-555-0192
+    extract address = 875 Lakeshore Boulevard Unit 1567 Vancouver BC V6B 7Y6
+    extract status = Active
+Row 48: P-1048
+    goto http://localhost:8000/profile.html?id=P-1048
+    wait for #profile
+    saved 01_profile.png
+    extract first_name = Shafi
+    extract last_name = Allen
+    extract date_of_birth = December 27, 1962 (aged 63 years)
+    extract email = shafi.allen@example.com
+    extract phone = 416-555-0172
+    extract address = 46 Elm Drive Unit 1536 Vancouver BC V6B 3Q9
+    extract status = Active
+Done. 46 captured, 2 failed.
+Compared 7 fields with expected.csv: 37 of 48 records match.
+  329 values checked: 120 same, 186 same after cleanup, 8 different, 15 not captured.
+  1 records have no row in expected.csv.
+Open captures/20261129-200046/index.html
