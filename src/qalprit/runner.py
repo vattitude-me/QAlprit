@@ -288,8 +288,12 @@ class TestRunner:
         reset_override: str | None = None,
         project_root: Path | None = None,
         screenshots: str | None = None,
+        on_progress: Callable[[dict[str, Any]], None] | None = None,
     ) -> None:
         self.driver_factory = driver_factory
+        self.on_progress = on_progress
+        # Which test of the run is going, and how many planned steps came before it.
+        self._progress: dict[str, Any] = {}
         self.screenshot_mode = normalize_screenshot_mode(screenshots)
         # Results live in <workspace>/results/<run-id> unless --results-dir moved them.
         self.project_root = project_root or run_dir.parent.parent
@@ -369,6 +373,35 @@ class TestRunner:
             return "Skipped: test contains biometric steps (simulator/emulator only)"
         return None
 
+    def _report_progress(self, done: int, total: int, current: str, flow_name: str = "") -> None:
+        """Tell the listener how far the test and the whole run are. A listener error never fails a run."""
+        if self.on_progress is None:
+            return
+        info = self._progress
+        planned = int(info.get("planned") or 0)
+        run_total = int(info.get("run_total") or 0)
+        share = done / total if total else 1.0
+        before = int(info.get("before") or 0)
+        try:
+            self.on_progress(
+                {
+                    "test_id": info.get("test_id", ""),
+                    "test_title": info.get("test_title", ""),
+                    "test_index": info.get("test_index", 1),
+                    "test_total": info.get("test_total", 1),
+                    "attempt": info.get("attempt", 1),
+                    "done": done,
+                    "total": total,
+                    # Steps still waiting after the one that is running.
+                    "pending": max(0, total - done - (1 if current else 0)),
+                    "current": current,
+                    "flow_name": flow_name or "",
+                    "run_fraction": (before + share * planned) / run_total if run_total else 0.0,
+                }
+            )
+        except Exception:
+            pass
+
     def _run_step_list(
         self,
         ctx: StepContext,
@@ -378,6 +411,7 @@ class TestRunner:
         step_list: list[StepItem],
         continue_on_failure: bool,
         start_index: int,
+        later_steps: int = 0,
     ) -> tuple[list[StepResult], str | None, str, str, int | None, str, bool]:
         results: list[StepResult] = []
         first_error: str | None = None
@@ -434,6 +468,9 @@ class TestRunner:
                     )
                 )
                 continue
+
+            # A block adds the steps it picked to the queue, so the total can grow as the test runs.
+            self._report_progress(step_idx - 1, step_idx + len(queue) + later_steps, desc, step.flow_name or "")
 
             t0 = time.monotonic()
             secret_elems: list[Any] = []
@@ -652,10 +689,24 @@ class TestRunner:
                     automation_name = str(caps["automationName"])
             return driver
 
+        planned_counts = [
+            sum(len(expand_steps(part, self.flows)) for part in (s.setup, s.steps, s.teardown)) for s in specs
+        ]
+
         try:
-            for spec in specs:
+            for spec_no, spec in enumerate(specs):
                 if run_interrupted:
                     break
+                self._progress = {
+                    "test_id": spec.id,
+                    "test_title": spec.title,
+                    "test_index": spec_no + 1,
+                    "test_total": len(specs),
+                    "attempt": 1,
+                    "before": sum(planned_counts[:spec_no]),
+                    "planned": planned_counts[spec_no],
+                    "run_total": sum(planned_counts),
+                }
                 expanded_setup = expand_steps(spec.setup, self.flows)
                 expanded_steps = expand_steps(spec.steps, self.flows)
                 expanded_teardown = expand_steps(spec.teardown, self.flows)
@@ -690,6 +741,7 @@ class TestRunner:
                 pending_retry_reason = ""
 
                 for attempt_num in range(1, max_attempts + 1):
+                    self._progress["attempt"] = attempt_num
                     att_t0 = time.monotonic()
                     reset_status = "ok"
                     reset_error = ""
@@ -798,6 +850,7 @@ class TestRunner:
                             step_list=expanded_setup,
                             continue_on_failure=spec.continue_on_failure,
                             start_index=1,
+                            later_steps=len(expanded_steps) + len(expanded_teardown),
                         )
 
                     step_results: list[StepResult] = []
@@ -824,6 +877,7 @@ class TestRunner:
                             step_list=expanded_steps,
                             continue_on_failure=spec.continue_on_failure,
                             start_index=len(setup_results) + 1,
+                            later_steps=len(expanded_teardown),
                         )
                     elif expanded_steps and not setup_int:
                         # Setup failed -> mark main steps skipped clearly
@@ -868,6 +922,7 @@ class TestRunner:
                         )
 
                     all_steps = setup_results + step_results + teardown_results
+                    self._report_progress(len(all_steps), len(all_steps), "")
                     att_err = setup_err or step_err or td_err
                     att_cat = setup_cat or step_cat or td_cat
                     att_exc = setup_exc or step_exc or td_exc

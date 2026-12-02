@@ -1379,6 +1379,7 @@ class RunJobManager:
             "status": "idle",
             "phase": "Idle",
             "progress_pct": 0,
+            "steps": None,
             "elapsed_sec": 0.0,
             "logs": [],
             "report_url": "",
@@ -1398,6 +1399,7 @@ class RunJobManager:
                 "status": self._state["status"],
                 "phase": self._state["phase"],
                 "progress_pct": self._state["progress_pct"],
+                "steps": dict(self._state["steps"]) if self._state.get("steps") else None,
                 "elapsed_sec": elapsed,
                 "logs": list(self._state["logs"]),
                 "report_url": self._state["report_url"],
@@ -1441,6 +1443,7 @@ class RunJobManager:
                 "status": "idle",
                 "phase": "Idle",
                 "progress_pct": 0,
+                "steps": None,
                 "elapsed_sec": 0.0,
                 "logs": [],
                 "report_url": "",
@@ -1478,6 +1481,17 @@ class RunJobManager:
         with self._lock:
             self._state["phase"] = phase
             self._state["progress_pct"] = max(0, min(100, pct))
+
+    def _on_step_progress(self, event: dict[str, Any], row_index: int = 1, row_total: int = 1, row_name: str = "") -> None:
+        """Keep the step counts for the progress bar. The bar covers every test and data row in the run."""
+        fraction = (row_index - 1 + float(event.get("run_fraction") or 0.0)) / max(1, row_total)
+        with self._lock:
+            if not self._state["running"]:
+                return
+            self._state["steps"] = {**event, "row_index": row_index, "row_total": row_total, "row_name": row_name}
+            # A block adds steps and a retry starts over, so never let the bar move back.
+            # 100 is kept for a run whose report is ready.
+            self._state["progress_pct"] = max(self._state["progress_pct"], min(99, int(fraction * 100)))
 
     def stop(self) -> dict[str, Any]:
         """Request cancellation of the active test run and stop Appium if active."""
@@ -1520,7 +1534,7 @@ class RunJobManager:
             """Optional AI check after a run. Its failure never changes the run's result."""
             from qalprit.ai_review import review_run_dir
 
-            self._set_progress("Checking screenshots with AI", 94)
+            self._set_progress("Checking screenshots with AI", self.status()["progress_pct"])
             try:
                 out = review_run_dir(project_root, target_dir, provider=ai_provider)
             except Exception as exc:
@@ -1665,7 +1679,8 @@ class RunJobManager:
                 "run_id": run_id,
                 "status": "running",
                 "phase": "Starting Appium",
-                "progress_pct": 15,
+                "progress_pct": 0,
+                "steps": None,
                 "elapsed_sec": 0.0,
                 "logs": [init_msg] + ([f"[{run_id}] {app_note}"] if app_note else []),
                 "report_url": "",
@@ -1699,7 +1714,7 @@ class RunJobManager:
                         for idx, row in enumerate(selected_rows, start=1):
                             if self._cancel_event.is_set():
                                 raise InterruptedError("Stopped by user.")
-                            pct = 20 + int((idx - 1) / max(1, total_ds) * 68)
+                            pct = min(99, int((idx - 1) / max(1, total_ds) * 100))
                             self._set_progress(f"Dataset {idx}/{total_ds}: {row.name}", pct)
                             self._append_log(f"[{run_id}] Running dataset {idx}/{total_ds}: '{row.name}'...")
                             resolved_ds_vars = resolve_dataset_vars(
@@ -1740,6 +1755,7 @@ class RunJobManager:
                                 dataset_name=row.name,
                                 dataset_expected=row.expected,
                                 reset_override=reset_override,
+                                on_progress=lambda ev, i=idx, name=row.name: self._on_step_progress(ev, i, total_ds, name),
                             )
                             sub_res = runner.run(
                                 specs,
@@ -1788,7 +1804,7 @@ class RunJobManager:
                             "skipped": total_skipped,
                             "duration_ms": int((time.monotonic() - batch_t0) * 1000),
                         }
-                        self._set_progress("Generating Batch Report", 92)
+                        self._set_progress("Generating Batch Report", 99)
                         generate_batch_report(
                             {
                                 "batch_id": run_id,
@@ -1807,7 +1823,7 @@ class RunJobManager:
                         summary = batch_summary
                         report_url = f"/results/{run_id}/batch_report.html"
                     else:
-                        self._set_progress("Executing Tests", 45)
+                        self._set_progress("Executing Tests", 0)
                         self._append_log(f"[{run_id}] Appium ready at {mgr.url}. Executing tests...")
                         runner = TestRunner(
                             driver_factory=lambda auto_accept: create_appium_driver(
@@ -1834,6 +1850,7 @@ class RunJobManager:
                             redact_screenshots=redact_override,
                             screenshots=screenshot_mode,
                             reset_override=reset_override,
+                            on_progress=self._on_step_progress,
                         )
                         run_result = runner.run(
                             specs,
@@ -1841,7 +1858,7 @@ class RunJobManager:
                         )
                         if self._cancel_event.is_set():
                             raise InterruptedError("Stopped by user.")
-                        self._set_progress("Generating Report", 88)
+                        self._set_progress("Generating Report", 99)
                         write_results_json(run_result, run_dir / "results.json", masker=masker)
                         generate_reports(run_result, run_dir, masker=masker)
                         if ai_review_after:
@@ -1856,6 +1873,7 @@ class RunJobManager:
                     self._state["running"] = False
                     self._state["status"] = "completed"
                     self._state["phase"] = "Completed"
+                    self._state["steps"] = None
                     self._state["progress_pct"] = 100
                     self._state["elapsed_sec"] = elapsed
                     self._state["summary"] = summary
