@@ -7,6 +7,7 @@ targets: [device]
 reset: none
 auto_accept_alerts: false
 steps:
+  - run_flow: {flow: tng-nonprod/debug-menu}
   - run_flow: {flow: tng-nonprod/unlock-pin}
   - run_flow: {flow: tng-nonprod/move-money-hub}
   - run_flow:

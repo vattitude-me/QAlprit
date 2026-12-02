@@ -424,12 +424,19 @@ tng_home:
   profile_btn:
     android: {android_uiautomator: 'new UiSelector().resourceId("account_management_topbar_profile_button")'}
   nav_home:
-    android: {accessibility_id: Home}
+    # Scoped to the app, so the launcher's "Home" never matches when the app has closed.
+    android: {android_uiautomator: 'new UiSelector().description("Home").packageName("ca.tangerine.mobile.banking.app.nonProd")'}
   nav_move_money:
     android: {accessibility_id: Move Money}
   nav_cards:
     android: {accessibility_id: Cards}
 tng_common:
+  # Debug Menu or a logged-in screen, shown once the passcode is accepted.
+  app_unlocked:
+    android: {android_uiautomator: 'new UiSelector().packageName("ca.tangerine.mobile.banking.app.nonProd").textMatches("Debug Menu|Apply and Continue|Personal accounts|Move Money|Cards|Profile")'}
+  # Debug Menu, passcode screen or Home: whichever the app opens on.
+  app_ready:
+    android: {android_uiautomator: 'new UiSelector().packageName("ca.tangerine.mobile.banking.app.nonProd").textMatches("Debug Menu|Apply and Continue|Enter your 4-digit passcode|Personal accounts")'}
   # Exact on-screen copy. Use for static text that has no test tag.
   copy:
     android: {android_uiautomator: 'new UiSelector().text("{text}")'}
