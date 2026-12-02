@@ -77,7 +77,7 @@ A release of the standalone web capture tool only. The PyPI package, the Workben
 - New run setting for screenshots: every step (the default, as before), actions only (skips asserts and waits) or failures only. Failed steps and `screenshot` and `visual_compare` steps are always captured. CLI: `qalprit run --screenshots actions`. Workbench: Run > Options > Screenshots, remembered per browser. API: `screenshots` on `POST /api/runs/start`.
 
 ### Lessons learned
-- A TNG run spent 158 s on element searches and 65 s on screenshots against 7 s of clicks. Per-step evidence, not the device, set the pace. Check `appium.log` call counts before tuning waits or Appium settings.
+- A real-phone run spent 158 s on element searches and 65 s on screenshots against 7 s of clicks. Per-step evidence, not the device, set the pace. Check `appium.log` call counts before tuning waits or Appium settings.
 
 ---
 
@@ -101,11 +101,6 @@ A release of the standalone web capture tool only. The PyPI package, the Workben
 
 ### Step descriptions (`steps/base.py`)
 - `assert_text` and `wait_for_text` with `matches:` now read "text matches /.../" in logs and reports. Before, they fell through to "contains 'None'".
-
-### Tangerine non-prod suite (`flows/tng-nonprod/`, `specs/tng/`, `screens/screens.yaml`)
-- 11 workflows and 8 journeys for the Tangerine non-prod Android app: home and accounts, transfers, transfer checks and limits, scheduled transfers, bill pay, scheduled bill payments, Spaces and settings. Each journey unlocks with the PIN, keeps the app's data (`reset: none`) and ends on Home. `docs/tng-nonprod-next-steps.md` tracks what is left.
-- `scripts/export_tng_workspace.py` builds a portable workspace with the suite, its runs at `results/<run-id>/` and the exploration screenshots. `--with-secrets` copies only the `TNG_*` keys.
-- `scripts/build_tng_screen_catalog.py` builds a one-file-per-screen catalog report from the exploration screenshots, grouped by flow and marked happy or failure path.
 
 ### Lessons learned
 - The Workbench lists a run only at `results/<run-id>/results.json`. An export that sorted runs into subfolders made them disappear from Runs & reports.
@@ -191,7 +186,6 @@ A release of the standalone web capture tool only. The PyPI package, the Workben
 - Every step inside `if_visible` and `repeat` gets its own report row ("If shown:", "Otherwise:", "Round N:"), screenshot and failure handling. Workflow params reach nested steps, and a journey's blocks may call `run_flow`.
 - `qalprit validate` checks blocks: branch and step lists, `times`/`max` range, `as` names, and the locators and variables of nested steps.
 - **Only if shown in the recorder.** Click a recorded step and tick **Only if shown**: a tap is saved as `tap_if_visible`, other steps are wrapped in `if_visible`. Taps on Android permission and installer dialogs get this automatically. `POST /api/recorder/update` takes `optional`.
-- **TNG onboarding journey (`specs/tng/TNG-002.md`, `flows/tng-onboarding.md`).** Goes from a clean app to the ID check on a real Android phone: debug menu, sign up, SMS code, passcode, name, date of birth, address, email code, tax questions, then the ID scan and selfie by hand. Locators use the app's test tags and labels (`tng_onboarding` in `screens/screens.yaml`) instead of positions on screen. The phone and email come from `TNG_PHONE` and `TNG_EMAIL`, and a `tng` environment is added.
 - The workflow and journey step editor lists `if_visible` and `repeat`, with their settings (and those of `wait_for_user`) as JSON in the value box.
 
 ### Changed
@@ -204,7 +198,7 @@ A release of the standalone web capture tool only. The PyPI package, the Workben
 - Typing by hand on a phone was recorded as a plain tap when the tap landed on a field's label ("First name" drawn on top of the text field). A tap on a label inside a field now counts as the field, so the typed text becomes a `type` step.
 - Typing a password on the phone recorded nothing, because a password field's text is always hidden and so never looked changed. The recorder now sees the field go from empty to filled and records a secret `type` step (`${SECRET_VALUE}`) for you to fill in. Elements carry a `filled` flag for this; the password itself is never read.
 - The recorder's step editor can switch a recorded step between **Tap** and **Type** (`POST /api/recorder/update` takes `action`), so a missed text entry can be fixed without recording again.
-- A failed run showed the raw Appium error, stack trace included, as a large block of red text. The Run page now shows the step, a one-line headline ("Could not find tng.code within 12 s", "The connection to the phone dropped"), a hint on what to do next, and the full error behind **Show details**. Hints point out locators that break easily: generated ids with a UUID and xpaths that pick an element by its position. The run API adds `failure_summary` (`error_text.explain_failure()`).
+- A failed run showed the raw Appium error, stack trace included, as a large block of red text. The Run page now shows the step, a one-line headline ("Could not find login.code within 12 s", "The connection to the phone dropped"), a hint on what to do next, and the full error behind **Show details**. Hints point out locators that break easily: generated ids with a UUID and xpaths that pick an element by its position. The run API adds `failure_summary` (`error_text.explain_failure()`).
 - When the UiAutomator2 helper on the phone crashed or Appium stopped, a step kept polling until its timeout ran out. `wait_for_element` now stops at the first such error and reports `appium_session_failure`.
 
 - `reset: reinstall` without an app file uninstalled the app and had nothing to install back. It now refuses before touching the device, and so does `clear_data` on iOS, which also uninstalls.
@@ -224,7 +218,6 @@ A release of the standalone web capture tool only. The PyPI package, the Workben
 - **`wait_for_user` step.** Pauses a run for something only a person can do: take a selfie, scan an ID card with the phone camera, sign in with a fingerprint, or type a value. The Run page shows the prompt with Done, Fail (with an optional note) and, for `optional: true` steps, Skip. `until: screen.element` ends the wait on its own when the next screen of the app shows up, and is checked again after Done. `input: NAME` asks for a value, saves it as `${NAME}` and types it into `target`. A value already set in `.env` or the dataset is used without asking, so CI runs do not stop. Screenshots are off for this step unless it sets `capture: on`. The report marks the step as done by a person and how long it took.
 - **Wait for user in the recorder.** A new button adds the step with a prompt you type and pauses recording, so the taps you make while taking the selfie or scanning the ID are not saved as steps. Press Done on the bar to carry on recording.
 - **`POST /api/runs/handoff`** answers a waiting step with `done`, `skip` or `fail`. `GET /api/runs/status` reports `handoff_pending` (and still `otp_pending`).
-- **TNG account opening workflows** (`flows/tng-non-prod-acc-open-2.md`, `-3.md`). The ID scan and selfie are now one `wait_for_user` step on a real phone, and the phone number is the `${phone_number}` parameter.
 
 ### Changed
 
@@ -308,7 +301,7 @@ A release of the standalone web capture tool only. The PyPI package, the Workben
 
 ### Fixed
 
-- Apps in subfolders of `apps/` (for example `apps/android/tng-non-prod.apk`) now appear in the app lists, and can be removed from the UI.
+- Apps in subfolders of `apps/` (for example `apps/android/my-app.apk`) now appear in the app lists, and can be removed from the UI.
 
 ### Lessons learned
 
