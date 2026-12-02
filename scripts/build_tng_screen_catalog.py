@@ -33,9 +33,9 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("11_debugmenu", H, "Debug menu (non-prod only)", ""),
     ]),
     ("Accounts and transactions", "Account detail, balances, insights, transactions and search.", [
-        ("335_debit", H, "TNG Retail Debit transactions", "Category \"MP-t-... Payments \" has a trailing space."),
-        ("04_debit_details", H, "Declined transaction in the feed", "Today header shows \"+$0.00\" next to a declined transaction."),
-        ("336_txn_detail", H, "Transaction detail", "Time reads \"Today. 19:42\" with a full stop."),
+        ("335_debit", H, "TNG Retail Debit transactions", "Category \"Payments \" has a trailing space. The MP-t- prefix is gone."),
+        ("04_debit_details", H, "Declined transaction in the feed", ""),
+        ("336_txn_detail", H, "Transaction detail", "Time reads \"Friday, November 27. 10:36\" with a full stop."),
         ("337_txn_search", H, "Transaction search", ""),
         ("339_txn_search_match", H, "Search with results", ""),
         ("338_txn_search_nomatch", F, "Search with no results", "\"No results found.\" then \"Transactions loaded since Nov 24\" and Load more."),
@@ -53,18 +53,18 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("341_statement_history", H, "Statement history", ""),
         ("342_legal_docs", H, "Legal documents", ""),
         ("343_interest_rates", H, "Interest rates", ""),
-        ("344_app_licences", H, "Licences", "Row reads \"App licences\", screen title \"Licences\"."),
+        ("344_app_licences", H, "Licences", "Row reads \"App licences\", screen title \"Licences\". Several notices read \"Copyright © 20xx\"."),
     ]),
     ("Send money (Interac e-Transfer)", "Move Money > Send money to a saved contact.", [
         ("312_move_money", H, "Move money", "Tab \"Move Money\" vs title \"Move money\". No Request money option."),
+        ("312a_feedback_banner", F, "Survey banner", "\"Got 2 minutes? We'd love your feedback.\" covers the Move money title. Screen readers do not see it."),
         ("21_send", H, "Choose a contact", ""),
-        ("23_send_retry", F, "Something went wrong", "\"Try again later\" with no full stop, \"Try Again\" in title case."),
         ("26_send_amount", H, "Send form", ""),
         ("27_send_empty", F, "Empty send form", "\"Please enter amount\" and \"Enter a valid Description.\""),
         ("28_send_filled", H, "Send form filled", ""),
         ("29_send_review", H, "Security question", ""),
         ("30_send_confirm", H, "Review", "Label \"Personal message\" vs form \"Description\". \"Send Transfer\" in title case."),
-        ("31_send_done", F, "Transfer sent", "Placeholder copy \"COPY_PENDING\" under the heading. \"SHARE\" in capitals."),
+        ("31_send_done", H, "Transfer sent", "\"SHARE\" in capitals. The \"COPY_PENDING\" placeholder is fixed."),
     ]),
     ("Recipients", "Move Money > Manage recipients.", [
         ("65_recipients", H, "Manage recipients", "Screen titled \"Send Money\"."),
@@ -80,7 +80,6 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("75_alias_invalid", F, "Invalid email", "\"Please provide a valid email address.\""),
         ("76_alias_filled", H, "Valid email", ""),
         ("77_alias_next", H, "Review", ""),
-        ("78_alias_submitted", H, "Check your notification", "Names the account holder, not the email. No full stop on the title."),
         ("79_alias_list", H, "Registration listed", ""),
         ("80_alias_menu", H, "Remove option", ""),
     ]),
@@ -108,7 +107,7 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("86_frequency", H, "Frequency options", "No title and no Cancel."),
         ("87_monthly", H, "Monthly chosen", ""),
         ("88_ending", H, "Custom frequency", "Screen opened from \"Ending\" is titled \"Frequency\"."),
-        ("89_custom_plural", F, "After 3 payments", "Reads \"After 1 payment 3 payments\"."),
+        ("89_custom_plural", F, "After 3 payments", "Still reads \"After 1 payment\" next to the 3 payments field."),
         ("90_zero_payments", F, "0 payments", "Done does nothing, no message."),
         ("91_custom_set", H, "Custom frequency set", ""),
     ]),
@@ -118,21 +117,21 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("104_sched_done", H, "Processing", ""),
         ("105_sched_done", H, "Transfer scheduled", ""),
         ("106_sched_list", H, "Choose the account", "\"Select an account\" shows twice."),
-        ("107_sched_debit", H, "Scheduled payments list", "Date \"November 27, 2026\" vs \"27 November 2026\" on the form."),
+        ("107_sched_debit", H, "Scheduled payments list", "Date \"December 2, 2026\" vs \"02 December 2026\" on the form."),
         ("108_sched_detail", H, "Scheduled transfer detail", "\"Reference\" vs \"Description\". \"Past payments\" vs \"Past transfers\"."),
         ("109_cancel_dialog", H, "Things to know before you cancel", "\"Cancel Transfer\" in title case."),
         ("110_cancelled", H, "Cancelled", "\"Got It\" in title case."),
         ("111_sched_after", F, "Empty scheduled list", "Heading and body text are swapped."),
     ]),
     ("Bill payment", "Move Money > Pay bill, add Questrade as a payee, pay $1.", [
-        ("49_paybill", F, "Something went wrong", ""),
-        ("50_paybill_retry", H, "Pay bill", ""),
+        ("49_paybill", H, "Pay bill", "The old \"Something went wrong\" screen did not appear this time."),
         ("51_add_payee", H, "Add payee search", ""),
         ("52_payee_search", H, "Search \"Rogers\"", ""),
         ("53_payee_questrade", H, "Search \"Questrade\"", ""),
         ("54_payee_form", H, "Payee form", "Title \"Add payee\" vs button \"Add bill payee\"."),
         ("55_payee_empty", F, "Empty account number", "Shows \"Invalid display name.\" under Account number."),
         ("56_payee_continue", F, "Scam warning", "Phone number shows as \"1?866?580?6249\". Title is cut off."),
+        ("57_payee_loading", F, "Loading", "Shows \"0.0\" while it loads."),
         ("58_payee_auth", H, "Enter your password", ""),
         ("59_payee_added", H, "Bill payment form", "Titled \"Send money\" instead of \"Pay bill\"."),
         ("60_bill_noamt", F, "Empty amount", "\"Please enter amount\"."),
@@ -144,10 +143,12 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
     ("Scheduled bill payment", "Schedule a monthly bill, edit it, cancel it.", [
         ("115_bill_sched", H, "Schedule payment on", ""),
         ("116_bill_zero", F, "Amount $0", "\"Please enter amount\"."),
-        ("117_bill_over", F, "Over the available balance", "\"Amount is higher than your available balance.\""),
+        ("117_bill_over", F, "Scheduled over balance reaches Review", "$100 from a $41 account goes straight to Review with no warning. The old build stopped on the form."),
         ("118_bill_sched_form", H, "Scheduled form", ""),
         ("119_bill_sched_review", H, "Review", "Button \"Schedule\"."),
-        ("120_bill_sched_done", H, "Payment scheduled", ""),
+        ("120_bill_sched_success", H, "Success", "Interim screen before the confirmation."),
+        ("120_bill_sched_done", H, "Payment scheduled", "No MP-t- prefix now. An edit still ends on a generic \"Success\" (131)."),
+        ("121_sched_pick_account", H, "Choose the account", "New in this build. Scheduled payments now opens with \"Select an account\"."),
         ("122_sched_bill_list", F, "Scheduled list A-Z", "Header \"Account transfer\" above a bill payment."),
         ("123_sched_by_type", H, "Scheduled list by type", ""),
         ("124_bill_sched_detail", H, "Scheduled payment detail", "\"EDIT\" in capitals. \"Next transfer\" on a bill."),
@@ -156,6 +157,7 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("127_bill_edit_done", F, "Increase refused", "Fails after Review, not on the form."),
         ("128_after_gotit", F, "Stays on Review", ""),
         ("129_bill_edit_half", H, "Decrease to $0.50", ""),
+        ("130_bill_edit_half_review", H, "Review at $0.50", ""),
         ("131_bill_edit_success", H, "Success", "Generic \"Success\" heading."),
         ("132_after_edit_done", H, "Detail after edit", ""),
         ("133_bill_cancel_things", H, "Cancel scheduled payment", "Different wording from the transfer cancel screen."),
@@ -163,24 +165,19 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("137_bill_cancelled", H, "Payment cancelled", ""),
         ("138_bill_list_after_cancel", H, "List empty again", ""),
     ]),
-    ("Cheque deposit", "Move Money > Deposit cheque. No real cheque was used. The pending deposit was resubmitted with blank photos and rejected again.", [
+    ("Cheque deposit", "Move Money > Deposit cheque. No real cheque was used and no photos were taken this run.", [
         ("313_cheque_hub", H, "Deposit cheque", "Button \"Deposit Cheque\" vs title \"Deposit cheque\"."),
-        ("314_cheque_action_required", F, "Deposit needs action", "\"Your cheque photos were invalid\", Edit and Resubmit."),
+        ("314_cheque_action_required", F, "Deposit needs action", "\"Your cheque photos were invalid. \" has a trailing space. The MP-t- prefix is gone."),
         ("315_cheque_form", H, "Before depositing", ""),
         ("316_cheque_step2", H, "Cheque details", ""),
         ("317_cheque_empty", F, "Empty details", "\"Amount must be higher than zero.\" and \"This information is required.\""),
+        ("319_cheque_large_form", F, "$1,000,001 typed", ""),
         ("318_cheque_large", F, "Over $1,000,000", "\"You need to mail this cheque to us\". \"Mailing Instructions\" in title case."),
         ("320_cheque_filled", H, "Details filled", ""),
         ("321_cheque_take_photos", H, "Photo tips", ""),
-        ("322_cheque_camera", H, "Camera, front of cheque", ""),
+        ("322_cheque_camera", F, "Camera, front of cheque", "The angle indicator exposes \"100.0\" as text."),
         ("422_cheque_resubmit", F, "Resubmit rejected", "\"There's an unknown problem with the image.\" Try Again or Cancel."),
         ("423_cheque_retry", H, "Photo tips on retry", ""),
-        ("424_cheque_camera_front", H, "Camera, front", "Landscape."),
-        ("425_cheque_front_review", F, "Review front photo", "A black photo is accepted with no check on the phone."),
-        ("426_cheque_back_camera", H, "Camera, back", ""),
-        ("427_cheque_back_review", H, "Review back photo", ""),
-        ("428_cheque_after_photos", H, "Review details", ""),
-        ("429_cheque_submitted", F, "Deposit rejected", "\"Photos not accepted\" again. Back is blocked."),
         ("430_cheque_after_cancel", H, "After Cancel", "Deposit still shows Action required."),
     ]),
     ("Spaces", "Savings Account > Spaces: create, move money, rename, goal, archive.", [
@@ -193,6 +190,7 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("147_space_auto_empty", F, "Empty automatic amount", "\"Please enter an amount to transfer\"."),
         ("148_space_repeats", H, "Repeats picker", "Confirm button \"Got It\"."),
         ("149_space_until", H, "Until options", ""),
+        ("151_space_loading", F, "Loading", "Shows \"0.0\" while the new Space loads."),
         ("151_space_next", H, "New Space", "No review or confirmation."),
         ("152_space_out_empty", H, "Transfer Out", ""),
         ("153_space_out_noamt", F, "Transfer Out empty", "\"Shouldn't be empty\"."),
@@ -203,16 +201,17 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("159_manage_space", H, "Manage Space", ""),
         ("160_rename", H, "Rename Space", ""),
         ("161_rename_empty", F, "Empty rename", "\"Please enter a name for your Space\"."),
+        ("162_renamed", F, "Rename saved", "A dialog with only \"Got It\" and no message."),
         ("163_renamed", H, "Renamed", ""),
         ("164_goal", H, "Savings goal", ""),
         ("165_goal_on", H, "Goal on", ""),
         ("166_goal_empty", F, "Empty goal", "\"Please enter a target amount\"."),
         ("167_goal_saved", H, "Goal saved", ""),
-        ("168_space_with_goal", H, "Space with goal", ""),
+        ("168_space_with_goal", F, "Space with goal", "The header's screen reader label still has the old name. Goal progress shows \"1.0\" as text."),
         ("169_archive", H, "Archive Space", ""),
         ("171_archived", H, "After archive", ""),
         ("172_archived_list", H, "Archived Spaces", ""),
-        ("173_archived_detail", H, "Archived Space", "Money out shows \"$1.00\" with no minus sign."),
+        ("173_archived_detail", H, "Archived Space", "An older archived Space from November 26. Money out shows \"$1.00\" with no minus sign."),
     ]),
     ("Profile settings", "Profile menu > User Settings. No change is saved.", [
         ("179_user_settings", H, "User Settings", ""),
@@ -222,21 +221,18 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("183_mobile_empty", F, "Empty mobile number", "\"This information is required.\""),
         ("184_mobile_invalid", F, "Invalid mobile number", "\"Invalid phone number.\""),
         ("186_email", H, "Email address", ""),
-        ("191_email_back", F, "Empty email", "Save skips validation and opens the password prompt."),
-        ("189_email_after", F, "Password prompt for an empty email", ""),
-        ("194_email_left", F, "Email \"abc\"", "Also skips validation."),
         ("196_mailing_address", H, "Mailing address search", ""),
         ("197_mailing_continue_empty", F, "Empty Continue", "Does nothing."),
         ("198_mailing_search_nomatch", F, "Search \"zqz\"", ""),
         ("200_manual_address", H, "Manual address form", "\"Unit number\" not marked optional."),
         ("201_manual_empty", F, "Empty manual form", "Continue disabled with no hint."),
-        ("202_postal_invalid", F, "Invalid postal code", "\"Required field\" only on Province."),
-        ("204_income", F, "Personal income", "Four rows show \"MP-t-... NOT REQUIRED\" with no label."),
+        ("202_postal_invalid", F, "Invalid postal code", "\"Please enter a valid postal code (e.g. A1A 1A1).\" The old \"Required field\" on Province is gone."),
+        ("203_income_error", F, "Something went wrong", "\"We couldn't complete that step.\" Personal income loaded on the third try."),
+        ("204_income", F, "Personal income", "Four rows show only \"MP-t-...\" codes with no label. \"NOT REQUIRED\" is gone."),
         ("205_login_security", H, "Login and security", "\"Biometric Authentication\" in title case."),
         ("206_change_passcode", H, "Change passcode", "No attempts were typed."),
         ("208_change_password", H, "Change password", ""),
-        ("209_change_password_empty", F, "Empty password", "Says \"Incorrect password\"."),
-        ("211_manage_devices", H, "Manage devices", "Titled \"Security check\". This phone shows last used November 24."),
+        ("211_manage_devices", H, "Manage devices", "Titled \"Security check\"."),
         ("212_what_devices", H, "What are connected devices", ""),
     ]),
     ("Notifications, theme and privacy", "Profile menu > User Settings and Notifications. Every setting was put back.", [
@@ -244,10 +240,10 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("215_low_balance", H, "Low balance warning", "Label \"max. $100,000\"."),
         ("216_low_over", F, "Over $100,000", ""),
         ("217_low_over_save", F, "Save over the maximum", ""),
-        ("218_low_max_save", F, "Exactly $100,000", "Saves with no confirmation."),
         ("219_low_empty_save", F, "Empty amount", "\"Set an amount above $0\"."),
         ("221_low_verify", H, "Restored to 10.00", ""),
         ("222_sched_off", F, "Turn off Scheduled payments", "Dialog uses the FlexiDraft text. \"Turn Off\" in title case."),
+        ("224_flexi_dialog", H, "Turn off FlexiDraft", "Same text as the Scheduled payments dialog."),
         ("225_wallet_tap", F, "Mobile wallet off", "Turns off without asking."),
         ("227_notif_restored", H, "All switches on again", ""),
         ("228_app_theme", H, "App theme", ""),
@@ -266,29 +262,28 @@ FLOWS: list[tuple[str, str, list[tuple[str, str, str, str]]]] = [
         ("311_open_spending", H, "Spending Account intro", ""),
     ]),
     ("Help and support", "Profile menu > Help and Support.", [
-        ("325_help", H, "How can we help?", ""),
+        ("325_help", F, "How can we help?", "A progress bar exposes a number such as \"1331.0\" as text. Same on 401, 402, 404 and 413."),
         ("326_help_topics", H, "All help topics", "Topics cover Spaces only."),
         ("327_help_topic", H, "Help topic", ""),
         ("328_help_article", H, "Help article", ""),
         ("331_help_search_results", H, "Search \"transfer\"", ""),
         ("330_help_search_nomatch", F, "Search with no results", ""),
-        ("333_support", H, "Support", ""),
         ("334_call_status", H, "Call status", ""),
     ]),
-    ("Live chat and contact", "Support > + > Contact us. One test chat was sent and ended. No message was sent, no call was made and no feedback was submitted.", [
+    ("Live chat and contact", "Support > + > Contact us. One test chat was started and ended. No message was sent, no call was made and no feedback was submitted.", [
         ("400_support", H, "Support", ""),
         ("401_chat_new", H, "New conversation", ""),
         ("402_contact_options", H, "Contact options", ""),
-        ("403_send_message", H, "New message", "A subject typed in an earlier session is still there. Send stays disabled with no message."),
+        ("403_send_message", H, "New message", "Subject is empty now. The old subject no longer carries over."),
+        ("403b_message_draft", H, "Draft typed", "Send stays disabled with no message until the body is filled."),
         ("404_message_left_no_warning", F, "Leave a draft", "Back goes straight to Support with no warning."),
         ("405_conversation_detail", F, "Archived conversation", "Bot messages in reverse order. The top timestamp is clipped under the header."),
         ("406_chat_started", F, "Live chat started", "Consent message shows raw <a href> HTML, and the link points to a business PDF."),
-        ("407_chat_typed", H, "Message typed", ""),
-        ("408_chat_sent", F, "Message sent", "Raw code \"EN_ERR_EA_4819\" shows after the message."),
-        ("409_chat_wait", F, "Waiting for an agent", "Nobody joined after 30 seconds."),
+        ("409_chat_wait", F, "Waiting for an agent", "Nobody joined. The chat was started after 8 pm ET, outside the posted hours, with no notice."),
         ("410_chat_attach", H, "Attach a file", "\"Take Photo\", \"Choose Photo\", \"Choose File\" in title case."),
         ("411_chat_close", H, "End the chat?", ""),
-        ("412_chat_ended", H, "Chat ended", "The error code is gone."),
+        ("412_chat_ended", H, "Chat ended", ""),
+        ("413_support_after_chat", H, "Back on Support", ""),
         ("414_call_us", H, "Call us", "System chooser. No call was made."),
         ("415_feedback", F, "Feedback", "\"We're listening\" with no full stop."),
     ]),
@@ -402,6 +397,8 @@ NOT_CAPTURED = [
     "Saving a new email or phone number: starts verification and changes the profile.",
     "Close Account, wrong passcode attempts in settings, logging out: never done.",
     "Onboarding legal documents other than Consent to Electronic Delivery, and the two CDIC links: not opened before Submit.",
+    "Build 418 run: the cheque photo steps (they need a person to hold a cheque), sending a chat message, the email address checks on Save (the agent's safety check blocked tapping Save on the profile email), an empty password submit, a low balance of exactly $100,000.",
+    "Build 418 run: \"Something went wrong\" on Send money and Pay bill, and the autodeposit \"Check your notification\" screen did not show this time.",
     "Onboarding paths not taken: biometric login, Get Notified, entering a SIN, tax residency outside Canada, \"I can't find my address\", a passport or other ID.",
 ]
 
@@ -482,7 +479,15 @@ def build(
     img = dest / "img"
     img.mkdir(parents=True, exist_ok=True)
 
-    missing = [s for _, _, shots in flows for s, *_ in shots if not (src / f"{s}.png").is_file()]
+    def have(stem: str) -> bool:
+        return (src / f"{stem}.png").is_file()
+
+    # A flow with none of its screens (for example onboarding before it is captured)
+    # is left out and listed as not captured. A flow with only some is an error.
+    skipped = [t for t, _, shots in flows if not any(have(st) for st, *_ in shots)]
+    flows = [f for f in flows if f[0] not in skipped]
+    not_captured = not_captured + [f"{t}: not captured in this run." for t in skipped]
+    missing = [s for _, _, shots in flows for s, *_ in shots if not have(s)]
     if missing:
         print("Missing screenshots:", ", ".join(missing))
         return 1
@@ -537,7 +542,7 @@ This report contains the test customer's details. Keep it private.</footer>
 
 def main(argv: list[str]) -> int:
     dest = Path(argv[0]).expanduser() if argv else REPO / "results" / "tng-screen-catalog"
-    return build(dest, SRC, FLOWS, NOT_CAPTURED, captured="2026-11-26 and 2026-11-27")
+    return build(dest, SRC, FLOWS, NOT_CAPTURED, captured="2026-12-01, app build 418")
 
 
 if __name__ == "__main__":
