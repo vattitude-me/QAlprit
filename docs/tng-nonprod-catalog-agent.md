@@ -43,9 +43,11 @@ The phone holds a real non-prod customer session. Breaking these rules can lock 
 
    ```bash
    mkdir -p scripts
-   for f in screen_capture.py build_tng_screen_catalog.py build_tng_screen_catalog_fr.py; do
+   for f in screen_capture.py build_tng_screen_catalog.py build_tng_screen_catalog_fr.py tng_mask_screen.sh; do
      curl -fsSL -o scripts/$f https://raw.githubusercontent.com/vattitude-me/QAlprit/main/scripts/$f
    done
+   chmod +x scripts/tng_mask_screen.sh
+   mkdir -p results/tng-capture results/tng-capture-fr
    ```
 
 3. Create `.env` in the same folder (owner-only, never shared or committed):
@@ -77,7 +79,7 @@ Run this once, in the background, and leave it running for the whole session:
   > results/tng-capture/serve.log 2>&1 &
 ```
 
-Every other command is a client call to that session (`S` below means `.venv/bin/python scripts/screen_capture.py`):
+Every other command is a client call to that session (`S` below means `.venv/bin/python scripts/screen_capture.py`). Pipe what it prints through the mask, for example `S screen | scripts/tng_mask_screen.sh`:
 
 | Command | What it does |
 |---|---|
