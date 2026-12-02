@@ -17,9 +17,10 @@ The phone holds a real non-prod customer session. Breaking these rules can lock 
 1. Only touch the app `ca.tangerine.mobile.banking.app.nonProd`. Do not open other apps, the notification shade or the quick settings.
 2. Never uninstall, reinstall, clear data, reset the app or log out. Only the person logs out, and only when they say so.
 3. Never tap Close Account. Never save a changed email address or phone number, and never submit a valid phone number (it starts a verification code).
-4. Never type passcode or password attempts in settings, and never guess a passcode. Wrong attempts lock the account.
+4. Never type a wrong passcode or password in settings, and never guess one. Wrong attempts lock the account. You may type the correct current passcode or password from `.env` to reach the next screen (new passcode, new password), then back out without saving.
 5. Keep money small: $1.00 or less for any transfer, bill payment or Space transfer that is really sent. Cancel any scheduled payment you create. Archive any Space you create. Put every setting you change back the way it was.
-6. Never print, log or write secrets or personal details: passcode, password, codes, email addresses, phone numbers, street addresses, SIN, account holder names. Pass secrets as `${TNG_PIN}`, `${TNG_PASSWORD}` and `${TNG_ALIAS_EMAIL}`, which the script reads from `.env`.
+6. Never print, log or write secrets or personal details: passcode, password, codes, email addresses, phone numbers, street addresses, SIN, account holder names. Pass secrets as `${TNG_PIN}`, `${TNG_PASSWORD}` and `${TNG_ALIAS_EMAIL}`, which the script reads from `.env`. Pipe every screen the script prints through `scripts/tng_mask_screen.sh` so emails, long numbers, phone numbers, addresses and password fields never reach your output.
+   The password bottom sheet is not marked as a password field, so its UI dump holds the typed password in plain text. Type the password with `--no-snap`, and if a snap was taken with the password in the field, rename its PNG and XML with a `PII_` prefix and leave it out of the catalog.
 7. If Android's autofill dialog appears over a password field, it shows the saved email. Dismiss it (`tap --id autofill_dialog_no --no-snap`) before you take any screenshot. If a screenshot already shows personal data, rename it with a `PII_` prefix and leave it out of the catalog. Never delete screenshots.
 8. Never guess an element. Read the screen the script prints, and use the text, resource id or content description it shows.
 9. Report what you see. A wrong or odd text is a finding, not something to work around. `MP-t-xxxxxxxx` prefixes are intentional dev labels in non-prod and are not findings.
@@ -94,7 +95,7 @@ Add `--no-snap` to any step whose screen you do not want saved.
 
 ### Name every screenshot after its catalog id
 
-The builder looks screens up by name. Name each snap with a three-digit number and a short name that matches the catalog id, for example `S snap 049_paybill` or `S snap 117_bill_over`. Names that do not start with three digits get a counter added (`007_403b_message_draft`), which you then have to rename. The current ids are the first item of each entry in `FLOWS` in `scripts/build_tng_screen_catalog.py`. Old ids with two digits (`23_send_retry`) take a leading zero when you snap them (`023_send_retry`).
+The builder looks screens up by name. Name each snap with a three-digit number and a short name that matches the catalog id, for example `S snap 049_paybill` or `S snap 117_bill_over`. Names that are not three digits and an underscore (for example `314a_feedback_form`) get a counter added (`015_314a_feedback_form`), which you then have to rename. Leftover `NNN_tap_MISSING` and `NNN_type_MISSING` files come from failed taps and are not used. A snap of the wrong screen gets a `z_wrong_` name. Never delete either. The current ids are the first item of each entry in `FLOWS` in `scripts/build_tng_screen_catalog.py`. Old ids with two digits (`23_send_retry`) take a leading zero when you snap them (`023_send_retry`).
 
 For a screen that is new in this build, pick an id next to its neighbours with a letter (`312a_feedback_banner`) and add it to `FLOWS` later.
 
@@ -111,6 +112,10 @@ For a screen that is new in this build, pick an id next to its neighbours with a
 - A password prompt opens as a bottom sheet. Dismiss autofill first, then `S type --id passwordBottomSheetEditText --value '${TNG_PASSWORD}'` and `S tap --id passwordBottomSheetSubmitButton`.
 - Loading screens ("0.0", "Success", a spinner) are worth keeping under their own name. Then wait and snap the final screen again.
 - If the app ends up on the phone's launcher, cold start it: `adb shell am start -n ca.tangerine.mobile.banking.app.nonProd/ca.tangerine.mobile.banking.app.splash.SplashActivity`. That opens the non-prod Debug menu. Change nothing and tap "Apply and continue". It lands on the passcode, still signed in.
+- The keyboard can cover a button, and then a tap on it fails. Close the keyboard first (`adb shell input keyevent KEYCODE_BACK` while it is open).
+- In Open an account, Back while the search field has focus closes the whole product list. Clear the search with `KEYCODE_DEL` instead.
+- Your tool may refuse long `sleep` calls. To wait, poll the screen in an `until` loop with a time limit.
+- Before changing the app theme or a notification switch, note its value and put it back. The theme was Système (System), not Light.
 - Help and support screens hold a live countdown. If the screen never settles, use `--no-snap`, wait, and `S snap` on its own.
 
 ## The flows, in order
@@ -138,7 +143,9 @@ Capture each flow in its own `S path <flow>` folder. Within a flow, capture the 
 | 17 | Open an account (`open_account`) | Open Account, product list, search, each product intro | Opening anything |
 | 18 | Help (`help`) | How can we help, all topics, a topic, an article, search with and without results, call status | Starting a call |
 | 19 | Live chat (`live_chat`) | Support, new conversation, contact options, Send us a message (empty and typed, then back), an archived conversation, start a live chat, attach menu, end chat, Call us chooser, Feedback | Sending a message, making a call, submitting feedback |
-| 20 | Cards (`cards`) | Cards tab | |
+| 20 | Cards (`cards`) | Cards tab, then again after about 45 seconds. In non-prod it never loads. | |
+
+An agent's safety check may refuse to type and send a chat message. Then ask the person to send one test message themselves, or mark the sent-chat screens as not captured.
 
 Live chat and phone support are open Monday to Friday, 8 am to 8 pm ET. Outside those hours the chat starts but nobody answers. Note the time if that happens.
 
@@ -156,7 +163,9 @@ Onboarding needs a logged-out app, and only the person logs out. When they tell 
 
 ### French
 
-After English, the person switches the app to French: `adb shell am start -a android.settings.APP_LOCALE_SETTINGS -d package:ca.tangerine.mobile.banking.app.nonProd`, then they pick Français. Capture the same flows into `results/tng-capture-fr/` with the same ids, gather them into `results/tng-exploration-fr/`, and build with `scripts/build_tng_screen_catalog_fr.py`. Check French copy for English text left in, untranslated codes, wrong accents and truncation. Switch the app back to English when done.
+After English, switch the app to French with `adb shell cmd locale set-app-locales ca.tangerine.mobile.banking.app.nonProd --locales fr-CA` (or the person picks Français in `adb shell am start -a android.settings.APP_LOCALE_SETTINGS -d package:ca.tangerine.mobile.banking.app.nonProd`). The app stays signed in. Use `--locales en-CA` to switch back. Capture the same flows into `results/tng-capture-fr/` with the same ids, gather them into `results/tng-exploration-fr/`, and build with `scripts/build_tng_screen_catalog_fr.py`. Check French copy for English text left in, untranslated codes, wrong accents and truncation. Switch the app back to English when done.
+
+When you re-capture for a new build, move the old logged-in files in `results/tng-exploration-fr/` into a `_prev_build/` folder first (keep the `ob_` files and `notes.md`). If a screen cannot be captured again, copy its old file back and say in its note that it comes from the build before.
 
 ## Build the catalog
 
