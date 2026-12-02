@@ -666,6 +666,8 @@
       background: var(--accent);
       transition: width 0.25s ease;
     }
+    .run-track { height: 10px; }
+    .run-steps { font-size: 12.5px; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
     .progress-fill.is-indeterminate {
       width: 35% !important;
       animation: q-indet 1.2s ease-in-out infinite;
@@ -1830,7 +1832,7 @@
         </svg>
         <span class="brand-title">QAlprit</span>
         <span class="brand-slash">/</span>
-        <button type="button" class="ws-pill" id="workspacePath" title="Open workspace folder">QAlpritWorkspace</button>
+        <button type="button" class="ws-pill" id="workspacePath" title="Change workspace folder">QAlpritWorkspace</button>
       </div>
 
       <div class="topbar-right">
@@ -1892,7 +1894,7 @@
     </div>
 
     <div id="topMoreMenu" class="menu-popover" popover>
-      <button type="button" id="btnReloadWorkspace">&#x21bb; Reload workspace</button>
+      <button type="button" id="btnEditWorkspaceFolder">&#x270E; Change workspace folder</button>
       <button type="button" id="btnOpenWorkspaceFolder">&#x1F4C2; Open workspace folder</button>
       <button type="button" id="btnQuickValidate">&#x2713; Validate workspace</button>
       <div class="menu-sep"></div>
@@ -2474,7 +2476,12 @@
                 <button type="button" class="btn btn-sm" id="btnDismissRun" title="Hide this run's status and log" hidden>Dismiss</button>
               </div>
             </div>
-            <div class="progress-track"><div class="progress-fill" id="runProgressFill"></div></div>
+            <div class="progress-track run-track" id="runProgressTrack" role="progressbar" aria-label="Run progress" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="runProgressFill"></div></div>
+            <div class="run-steps" id="runStepBox" hidden>
+              <div class="run-steps-counts"><strong id="runStepCount"></strong> <span class="muted" id="runStepLeft"></span></div>
+              <div id="runStepNow"></div>
+              <div class="muted" id="runStepWhere"></div>
+            </div>
             <div id="runStatusBanner" class="status-banner" hidden aria-live="polite"></div>
             <div id="runOtpBox" class="status-banner warn" hidden role="alert" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <div style="flex:1 1 100%;">
@@ -3766,7 +3773,7 @@
         const ov = STATE.overview || {};
         const wsName = (ov.project_root || "QAlpritWorkspace").split(/[\\/]/).filter(Boolean).pop() || "QAlpritWorkspace";
         $("workspacePath").textContent = wsName;
-        $("workspacePath").title = ov.project_root || "";
+        $("workspacePath").title = (ov.project_root ? ov.project_root + "\n" : "") + "Click to change the workspace folder";
 
         const plat = ($("topQuickPlat") && $("topQuickPlat").value === "ios" && STATE.hostOs === "Darwin") ? "ios" : "android";
         const platName = plat === "ios" ? "iOS" : "Android";
@@ -6903,6 +6910,23 @@
           box.hidden = false;
         } catch (_) { box.hidden = true; }
       }
+      // Step counts for the test that is running, under the progress bar.
+      function renderRunSteps(st) {
+        const s = st.steps;
+        $("runStepBox").hidden = !s;
+        if (!s) return;
+        const stepNo = s.current ? s.done + 1 : s.done;
+        const verb = st.running ? "Step" : "Stopped at step";
+        $("runStepCount").textContent = `${verb} ${stepNo} of ${s.total}`;
+        $("runStepLeft").textContent = `${s.done} done, ${s.pending} left`;
+        $("runStepNow").textContent = s.current ? `${st.running ? "Now: " : ""}${s.current}` : "";
+        const where = [`${s.test_id}${s.test_title && s.test_title !== s.test_id ? " " + s.test_title : ""}`];
+        if (s.test_total > 1) where.push(`test ${s.test_index} of ${s.test_total}`);
+        if (s.row_total > 1) where.push(`data row ${s.row_index} of ${s.row_total}: ${s.row_name}`);
+        if (s.flow_name) where.push(`workflow ${s.flow_name}`);
+        if (s.attempt > 1) where.push(`attempt ${s.attempt}`);
+        $("runStepWhere").textContent = where.join(" \u00b7 ");
+      }
       async function pollRunStatus() {
         try {
           const st = await apiJson("/api/runs/status");
@@ -6912,7 +6936,10 @@
           $("runProgressPhase").textContent = st.run_id ? `${st.phase} (${st.run_id})` : (st.phase || "Idle");
           $("runProgressMeta").textContent = `${pct}% · ${Number(st.elapsed_sec || 0).toFixed(1)}s`;
           $("runProgressFill").style.width = pct + "%";
-          $("runProgressFill").classList.toggle("is-indeterminate", Boolean(st.running && pct < 20));
+          $("runProgressFill").classList.toggle("is-indeterminate", Boolean(st.running && !st.steps));
+          if (st.running && !st.steps) $("runProgressTrack").removeAttribute("aria-valuenow");
+          else $("runProgressTrack").setAttribute("aria-valuenow", String(pct));
+          renderRunSteps(st);
           if (st.logs && st.logs.length) {
             $("runLiveLog").hidden = false;
             $("runLiveLog").textContent = st.logs.join("\n");
@@ -7316,9 +7343,35 @@
       document.querySelectorAll("[data-reveal-path]").forEach((b) => {
         b.addEventListener("click", () => apiJson("/api/workspace/reveal", { rel_path: b.dataset.revealPath || "" }).catch(() => {}));
       });
-      $("workspacePath").addEventListener("click", () => apiJson("/api/workspace/reveal", { rel_path: "" }).catch(() => {}));
+      // Pick another workspace folder and switch to it, through the same API as Settings > Storage & cleanup.
+      async function changeWorkspaceFolder() {
+        if ($("topMoreMenu") && $("topMoreMenu").hidePopover) try { $("topMoreMenu").hidePopover(); } catch (_) {}
+        const current = (STATE.overview || {}).project_root || "";
+        let next = "";
+        try {
+          const res = await apiJson("/api/system/pick-folder", { initial: current, prompt: "Choose the QAlprit workspace folder" });
+          if (res.cancelled) return;
+          next = res.path || "";
+        } catch (_) {
+          // No folder chooser on this computer, so ask for the path.
+          next = await uiPrompt("Type the full path of the folder that holds your tests, apps and results.", current, { title: "Change workspace folder", okLabel: "Next" });
+        }
+        next = String(next || "").trim();
+        if (!next || next === current) return;
+        const unsaved = STATE.stepsDirty ? "\n\nThis test has changes you have not saved. Switching now discards them." : "";
+        const ok = await uiConfirm(`Switch to ${next}?\n\nYour current folder stays where it is. If the new folder is empty, QAlprit adds its starter files.${unsaved}`, { title: "Change workspace folder", okLabel: "Switch", danger: Boolean(unsaved) });
+        if (!ok) return;
+        try {
+          const saved = await apiJson("/api/system/preferences", { workspace_dir: next });
+          STATE.stepsDirty = false;
+          await loadOverview({ skipAutoSync: true });
+          loadSystemPreflight();
+          toast("Workspace folder is now " + saved.workspace_dir, "ok");
+        } catch (err) { toastError(err); }
+      }
+      $("workspacePath").addEventListener("click", changeWorkspaceFolder);
+      $("btnEditWorkspaceFolder").addEventListener("click", changeWorkspaceFolder);
       $("btnOpenWorkspaceFolder").addEventListener("click", () => apiJson("/api/workspace/reveal", { rel_path: "" }).catch(() => {}));
-      $("btnReloadWorkspace").addEventListener("click", () => loadOverview({ skipAutoSync: true, preserveFormInputs: true }));
       $("btnQuickValidate").addEventListener("click", async () => {
         const res = await apiJson("/api/validate", { env_name: $("topEnvSelect").value || "qa" });
         if (res.ok) toast(`Validation passed: ${res.specs_count} journeys, ${res.flows_count} flows.`, "ok");
