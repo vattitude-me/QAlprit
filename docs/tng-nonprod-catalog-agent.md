@@ -146,6 +146,14 @@ Live chat and phone support are open Monday to Friday, 8 am to 8 pm ET. Outside 
 
 Onboarding needs a logged-out app, and only the person logs out. When they tell you it is done, capture `path onboarding` with `ob_` names: start, Become a client, the product, phone number (the person types the SMS code on the phone), passcode and password, name, date of birth, addresses, email and email code, tax, ID verification (the person holds the ID and takes the selfie), occupation, income, purpose, legal pages and submit. The ids are the `ob_` entries in `FLOWS`. The phone number must be one the person gives you, and the details must match their ID.
 
+- A privacy consent screen ("Take control of your privacy") comes before Start. The person chooses Accept All or Manage Preferences. Do not tap it for them.
+- The server keeps an application per phone number. A number used before skips the name, date of birth, address and email screens. Add an unused `#N` suffix to the number.
+- Cancel the Google number picker, Android's saved-password prompt and any account chooser, and give those screenshots a `PII_` name. They show the phone's own number or the person's accounts.
+- The person may read the email code in Gmail or the notification shade while the watcher runs. Every screenshot that is not from the TNG app gets a `PII_` name. Check the `package` in each XML.
+- Clear a field before typing a value from `.env`. A field that already holds "abc" ends up with "abc" in front of the email, and the code goes nowhere.
+- Every ID camera screen shows the licence. Black out the ID frame in the copies that go into the catalog, and give the raw files a `PII_` name. The selfie screens show only a drawn head.
+- The ID check compares the scan with the name, date of birth and address typed earlier. With test details it fails ("We couldn't verify you"), and the screens after it can't be reached.
+
 ### French
 
 After English, the person switches the app to French: `adb shell am start -a android.settings.APP_LOCALE_SETTINGS -d package:ca.tangerine.mobile.banking.app.nonProd`, then they pick Français. Capture the same flows into `results/tng-capture-fr/` with the same ids, gather them into `results/tng-exploration-fr/`, and build with `scripts/build_tng_screen_catalog_fr.py`. Check French copy for English text left in, untranslated codes, wrong accents and truncation. Switch the app back to English when done.
