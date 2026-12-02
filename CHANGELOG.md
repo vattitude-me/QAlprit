@@ -12,7 +12,17 @@ Ideas planned for a later release. Nothing here ships yet.
 
 ---
 
-## Unreleased
+## [v0.1.52] - 2026-12-02
+
+### Change the workspace folder from the top bar
+- Change workspace folder replaces Reload workspace in the top … menu. Clicking the folder name in the top bar does the same. Pick a folder, confirm, and the Workbench switches to it. The old folder is left as it is. If the computer has no folder chooser, the Workbench asks for the path.
+- Open workspace folder stays in the menu. The Workbench still reloads its files by itself when its window gets focus.
+- The server refuses to change the folder while a test run or a recording is going.
+
+### Step progress while a test runs
+- The bar on the running test now follows the steps. Under it are the step number, how many steps are done and left, and the step running now, with its test, data row, workflow and attempt. Secret values stay hidden.
+- The bar covers every test and data row in the run. A block (`if_visible`, `repeat`) adds its steps to the count when it opens. The bar never moves back, and reaches 100% only when the report is ready. After a stop or an error, the step it stopped at stays on screen.
+- `TestRunner(on_progress=...)` sends the events, and `/api/runs/status` returns them under `steps`. Tests: `tests/test_run_progress.py`.
 
 ### Security: other websites can no longer control the Workbench
 - The Workbench server (`ui_server.py`) listens on a fixed local port, and it accepted requests from any web page open in the same browser. A page on another site could send a plain text POST to `http://127.0.0.1:8765`. It could then save Jira or Confluence settings (including pointing the site at its own host and collecting the token through Test connection), start runs, move the workspace, run an update or delete the workspace with Storage & cleanup.

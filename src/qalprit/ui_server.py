@@ -999,6 +999,12 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
                 return
 
             if req_path == "/api/system/preferences":
+                raw_ws = str(body.get("workspace_dir") or "").strip()
+                if raw_ws and Path(raw_ws).expanduser().resolve() != self.project_root.resolve():
+                    if self.job_manager.status().get("running"):
+                        raise ValueError("A run is in progress. Stop it or wait for it to finish, then change the workspace folder.")
+                    if self.recorder_manager.status().get("active"):
+                        raise ValueError("A recording is in progress. Save or stop it, then change the workspace folder.")
                 res = update_storage_preferences(self.project_root, body)
                 new_ws = Path(res["workspace_dir"]).resolve()
                 self.workspace_state["project_root"] = new_ws

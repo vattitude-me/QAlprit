@@ -1149,7 +1149,8 @@ def test_overview_reflects_external_flow_md_edits_and_parse_warnings(tmp_path: P
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port}/") as r:
             html = r.read().decode("utf-8")
-        assert 'id="btnReloadWorkspace"' in html
+        assert 'id="btnEditWorkspaceFolder"' in html
+        assert 'id="btnReloadWorkspace"' not in html
         assert 'data-reload-workspace="flows"' in html
         assert "scheduleSilentWorkspaceReload" in html
 
