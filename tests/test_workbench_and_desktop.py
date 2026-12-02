@@ -541,6 +541,11 @@ def test_run_job_manager_stop_transitions_idle_and_active() -> None:
 
     res = mgr.stop()
     assert res == {"ok": True, "running": True, "status": "stopping"}
+    # Appium is closed in the background, so the Stop request answers at once.
+    for _ in range(100):
+        if exited:
+            break
+        time.sleep(0.02)
     assert exited == [True]
     st = mgr.status()
     assert st["status"] == "stopping"

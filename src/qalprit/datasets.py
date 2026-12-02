@@ -431,7 +431,8 @@ def extract_variables_from_steps(
     to_scan = list(steps)
     if flows:
         try:
-            to_scan = expand_steps(steps, flows)
+            # The journey's own steps first: a value it passes counts even when the workflow ignores it.
+            to_scan = [*steps, *expand_steps(steps, flows)]
         except Exception:
             to_scan = list(steps)
 

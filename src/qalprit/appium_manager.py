@@ -181,13 +181,16 @@ class AppiumManager:
 
         deadline = time.monotonic() + self.startup_timeout
         while time.monotonic() < deadline:
-            if self._proc.poll() is not None:
+            proc = self._proc
+            if proc is None:
+                raise RuntimeError("Appium was stopped before it was ready.")
+            if proc.poll() is not None:
                 self._close_log()
                 tail = ""
                 if self.log_path.exists():
                     tail = self.log_path.read_text(encoding="utf-8", errors="replace")[-1500:]
                 raise RuntimeError(
-                    f"Appium server exited unexpectedly with code {self._proc.returncode}.\n{tail}"
+                    f"Appium server exited unexpectedly with code {proc.returncode}.\n{tail}"
                 )
             if check_appium_status(self.url, timeout=1.0):
                 return self
@@ -220,14 +223,14 @@ class AppiumManager:
             pass
 
     def __exit__(self, exc_type, exc_val, exc_tb) -> None:
-        if self._proc is not None:
-            if self._proc.poll() is None:
-                self._proc.terminate()
-                try:
-                    self._proc.wait(timeout=8.0)
-                except subprocess.TimeoutExpired:
-                    self._proc.kill()
-                    self._proc.wait(timeout=5.0)
-            self._proc = None
+        # Stop can close it from another thread while the run closes it too.
+        proc, self._proc = self._proc, None
+        if proc is not None and proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=8.0)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5.0)
         self._close_log()
         self._scrub_log()

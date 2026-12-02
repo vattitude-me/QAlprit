@@ -1133,6 +1133,10 @@
       border: 1px solid var(--border);
       background: var(--bg);
     }
+    .step-row .btn-make-vars { display: none; }
+    .ds-steps-container .step-row .btn-make-vars:not([hidden]) { display: inline-flex; }
+    .th-var { display: inline-flex; align-items: center; gap: 4px; }
+    .th-var .btn { padding: 0 5px; min-height: 0; line-height: 1.4; }
     .step-row select { width: 155px; flex: 0 0 155px; }
     .step-row input[type="text"], .step-row input[type="number"] { flex: 1 1 130px; min-width: 110px; }
     .flow-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -3192,6 +3196,7 @@
         activeApp: "",
         runCardChoice: {},
         hostOs: "",
+        stepDrafts: {}, // "flow:<name>" or "spec:<id>" -> the edited step rows not saved yet
         stepVocab: ["launch", "reset_app", "background", "tap", "tap_if_visible", "long_press", "type", "clear", "swipe", "scroll_until_visible", "wait", "wait_for_visible", "wait_for_enabled", "wait_for_text", "wait_for_keyboard", "assert_visible", "assert_not_visible", "assert_text", "assert_enabled", "assert_disabled", "back", "hide_keyboard", "enter_otp", "wait_for_user", "set_toggle", "assert_toggle", "biometric", "set_camera_image", "run_flow", "screenshot", "visual_compare"],
         emuStatus: null,
         emuPollTimer: null,
@@ -3947,6 +3952,26 @@
         delBtn.title = "Remove step";
         delBtn.addEventListener("click", () => row.remove());
 
+        const makeVarsBtn = document.createElement("button");
+        makeVarsBtn.type = "button";
+        makeVarsBtn.className = "btn btn-sm btn-make-vars";
+        makeVarsBtn.textContent = "Make variables";
+        makeVarsBtn.title = "Turn the fixed values in this step into variables you can change per data row";
+        makeVarsBtn.hidden = true;
+        function refreshMakeVars() {
+          makeVarsBtn.hidden = typeSel.value !== "run_flow" || !Object.keys(fixedParams(valueIn.value)).length;
+        }
+        valueIn.addEventListener("input", refreshMakeVars);
+        typeSel.addEventListener("change", refreshMakeVars);
+        makeVarsBtn.addEventListener("click", async () => {
+          const cont = row.closest(".ds-steps-container");
+          if (!cont || !cont._makeVariables) return;
+          makeVarsBtn.disabled = true;
+          try { await cont._makeVariables(valueIn, refreshMakeVars); }
+          catch (err) { toastError(err); }
+          finally { makeVarsBtn.disabled = false; }
+        });
+
         function applyFieldModes() {
           const t = typeSel.value;
           const isFlow = t === "run_flow";
@@ -4029,6 +4054,7 @@
         secretChk.checked = initSecret;
         stateSel.value = initState;
         applyFieldModes();
+        refreshMakeVars();
         const raw = initial && typeof initial === "object" ? rawStepFrom(initial) : null;
         if (raw) {
           row._rawStep = raw;
@@ -4036,9 +4062,38 @@
         }
         row._sig = () => stepRowSignature(row, typeSel, targetIn, valueIn, stateSel, secretChk);
 
-        row.append(typeSel, targetIn, valueIn, stateSel, secretLabel, moveUpBtn, moveDownBtn, dupBtn, delBtn);
+        row.append(typeSel, targetIn, valueIn, stateSel, secretLabel, makeVarsBtn, moveUpBtn, moveDownBtn, dupBtn, delBtn);
         return row;
       }
+
+      // The values in a run_flow params box that are typed in, not ${variables}.
+      function fixedParams(text) {
+        let obj = null;
+        try { obj = JSON.parse(text || "{}"); } catch (_) { return {}; }
+        const out = {};
+        Object.entries(obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {}).forEach(([k, v]) => {
+          if (["string", "number", "boolean"].includes(typeof v) && !String(v).includes("${")) out[k] = String(v);
+        });
+        return out;
+      }
+      // ${variables} named in the rows as they are on screen, including inside the workflows they run.
+      function variablesInStepRows(rowEls) {
+        const found = new Set();
+        const scan = (text) => { for (const m of String(text || "").matchAll(/\$\{([A-Za-z_][A-Za-z0-9_]*)\}/g)) found.add(m[1]); };
+        rowEls.forEach((row) => {
+          if (row._rawStep && row._sig && row._sig() === row._rawSig) scan(JSON.stringify(row._rawStep));
+          const type = row.querySelector("select").value;
+          const inputs = row.querySelectorAll('input[type="text"]');
+          inputs.forEach((i) => { if (!i.hidden) scan(i.value); });
+          if (type === "run_flow") {
+            const name = inputs[0].value.trim();
+            const flow = ((STATE.overview || {}).flows || []).find((f) => f.name === name);
+            ((flow && flow.detected_params) || []).forEach((v) => found.add(v));
+          }
+        });
+        return Array.from(found);
+      }
+      const hasUnsavedSteps = () => Object.keys(STATE.stepDrafts).length > 0;
 
       function stepRowSignature(row, typeSel, targetIn, valueIn, stateSel, secretChk) {
         return JSON.stringify([typeSel.value, targetIn.value, valueIn.value, stateSel.value, secretChk.checked]);
@@ -4155,6 +4210,9 @@
         const rail = $(isFlow ? "workflowsRailList" : "journeysRailList");
         const ov = STATE.overview || {};
         const items = isFlow ? (ov.flows || []) : (ov.specs || []);
+        // Keep edited rows through a redraw (tab switch, data row change, background refresh).
+        const oldCont = host.querySelector(".ds-steps-container");
+        if (oldCont && STATE.stepDrafts[oldCont._draftKey]) STATE.stepDrafts[oldCont._draftKey] = Array.from(oldCont.children);
 
         // Render left rail
         if (!items.length) {
@@ -4194,7 +4252,18 @@
         }
 
         const bundle = item.datasets || { variables: [], secret_columns: [], rows: [] };
-        const variables = Array.from(new Set([...(bundle.variables || []), ...(item.params || [])])).filter((v) => v !== "expected" && v !== "dataset");
+        const draftKey = `${kind}:${isFlow ? item.name : item.id}`;
+        const draftRows = STATE.stepDrafts[draftKey] || null;
+        const isVar = (v) => v !== "expected" && v !== "dataset";
+        const storedVars = bundle.variables || [];
+        const declaredVars = item.declared_params || [];
+        const savedStepVars = item.detected_params || [];
+        const listVariables = (rowEls) => Array.from(new Set([
+          ...storedVars, ...declaredVars, ...(rowEls ? variablesInStepRows(rowEls) : savedStepVars)
+        ])).filter(isVar);
+        const variables = listVariables(draftRows);
+        const envVars = new Set(ov.env_variables || []);
+        const fromEnv = (v) => envVars.has(v) && !storedVars.includes(v);
         const rows = bundle.rows || [];
         const selectedRows = rows.filter((r) => r.selected);
         const tab = isFlow ? STATE.flowTab : STATE.specTab;
@@ -4213,7 +4282,8 @@
         const previewRow = rows[previewIdx] || null;
         const paramCount = variables.length;
 
-        const paramBadgeLabel = `${paramCount} ${isFlow ? "parameter" : "variable"}${paramCount === 1 ? "" : "s"}`;
+        const varCountLabel = (n) => `${n} ${isFlow ? "parameter" : "variable"}${n === 1 ? "" : "s"}`;
+        const paramBadgeLabel = varCountLabel(paramCount);
         const runCount = selectedRows.length || 1;
         const estSecs = runCount * 13;
 
@@ -4223,7 +4293,7 @@
               <div class="breadcrumb-kicker">${isFlow ? "Workflows" : "Journeys"} /</div>
               <div class="detail-title-row">
                 <h2>${esc(isFlow ? item.name : item.id)}</h2>
-                <span class="count-pill">${esc(paramBadgeLabel)}</span>
+                <span class="count-pill ds-var-count">${esc(paramBadgeLabel)}</span>
                 ${!isFlow ? `<span class="muted">${esc(item.title)}</span>` : ""}
               </div>
             </div>
@@ -4260,7 +4330,7 @@
                     <tr>
                       <th style="width:36px;"><input type="checkbox" data-ds-toggle-all ${rows.length && selectedRows.length === rows.length ? "checked" : ""} aria-label="Select all datasets" /></th>
                       <th>Dataset</th>
-                      ${variables.map((v) => `<th>${esc(v)}</th>`).join("")}
+                      ${variables.map((v) => `<th><span class="th-var">${esc(v)}${fromEnv(v) && !(declaredVars.includes(v) && !savedStepVars.includes(v)) ? "" : `<button type="button" class="btn btn-sm btn-ghost" data-ds-remove-var="${esc(v)}" title="Remove this variable" aria-label="Remove variable ${esc(v)}">&times;</button>`}</span></th>`).join("")}
                       <th>Expected</th>
                       <th style="width:48px;"></th>
                     </tr>
@@ -4272,6 +4342,7 @@
                         <td><strong style="color:var(--text);">${esc(r.name)}</strong></td>
                         ${variables.map((v) => {
                           const c = (r.cells || {})[v];
+                          if (fromEnv(v)) return `<td><span class="cell-empty">(from .env or environment)</span></td>`;
                           if (!c || c.kind === "empty") return `<td><span class="cell-empty">(empty)</span></td>`;
                           if (c.kind === "env_ref") return `<td><span class="cell-env">${esc(c.display)}</span><span class="cell-env-tag">(env)</span></td>`;
                           if (c.kind === "secret_literal") return `<td><span class="cell-secret">&bull;&bull;&bull;&bull;&bull;&bull;</span><span class="cell-secret-tag">secret</span></td>`;
@@ -4426,16 +4497,45 @@
 
         // Populate steps container
         const stepsCont = host.querySelector(".ds-steps-container");
-        (item.steps || []).forEach((st) => stepsCont.appendChild(createStepRowElement(st)));
-        STATE.stepsDirty = false;
+        stepsCont._draftKey = draftKey;
+        if (draftRows) draftRows.forEach((r) => stepsCont.appendChild(r));
+        else (item.steps || []).forEach((st) => stepsCont.appendChild(createStepRowElement(st)));
         const dirtyChip = host.querySelector(".ds-dirty");
+        if (dirtyChip) dirtyChip.hidden = !draftRows;
         const markStepsDirty = () => {
-          STATE.stepsDirty = true;
+          STATE.stepDrafts[draftKey] = Array.from(stepsCont.children);
           if (dirtyChip) dirtyChip.hidden = false;
+          const pill = host.querySelector(".ds-var-count");
+          if (pill) pill.textContent = varCountLabel(listVariables(STATE.stepDrafts[draftKey]).length);
         };
         const clearStepsDirty = () => {
-          STATE.stepsDirty = false;
+          delete STATE.stepDrafts[draftKey];
           if (dirtyChip) dirtyChip.hidden = true;
+        };
+        stepsCont._makeVariables = async (valueIn, refresh) => {
+          const obj = JSON.parse(valueIn.value);
+          const known = listVariables(Array.from(stepsCont.children));
+          const nextVars = storedVars.slice();
+          const seeded = {};
+          const cellText = (r, v) => { const c = (r.cells || {})[v]; return c && c.kind !== "empty" ? c.display : ""; };
+          Object.entries(fixedParams(valueIn.value)).forEach(([key, value]) => {
+            const base = key.replace(/[^A-Za-z0-9_]+/g, "_").replace(/^(?=[0-9])/, "_");
+            const fits = (n) => !isVar(n) ? false
+              : !known.includes(n) && !envVars.has(n) && !(n in seeded) ? true
+              : storedVars.includes(n) && rows.length > 0 && rows.every((r) => cellText(r, n) === value);
+            let name = base;
+            for (let i = 2; !fits(name); i += 1) name = `${base}_${i}`;
+            obj[key] = "${" + name + "}";
+            if (!nextVars.includes(name)) { nextVars.push(name); seeded[name] = value; }
+          });
+          const nextRows = serializeUiRows();
+          if (!nextRows.length) nextRows.push({ name: "dataset_1", selected: true, expected: "", values: {} });
+          nextRows.forEach((r) => Object.assign(r.values, seeded));
+          valueIn.value = JSON.stringify(obj);
+          refresh();
+          markStepsDirty();
+          await persistRows(nextVars, bundle.secret_columns || [], nextRows);
+          toast("Variables added with their current values. Save the steps to use them.", "ok");
         };
         stepsCont.addEventListener("input", markStepsDirty);
         stepsCont.addEventListener("change", markStepsDirty);
@@ -4444,10 +4544,10 @@
         // Bind events cleanly on rail & host
         rail.querySelectorAll("[data-rail-select]").forEach((btn) => {
           btn.addEventListener("click", async () => {
-            if (STATE.stepsDirty) {
+            if (STATE.stepDrafts[draftKey]) {
               const ok = await uiConfirm("This test has changes you have not saved. Switching now discards them.", { title: "Discard unsaved changes?", okLabel: "Discard", danger: true });
               if (!ok) return;
-              STATE.stepsDirty = false;
+              clearStepsDirty();
             }
             if (isFlow) { STATE.selectedFlowName = btn.dataset.railSelect; STATE.flowPreviewRowIdx = 0; }
             else { STATE.selectedSpecId = btn.dataset.railSelect; STATE.specPreviewRowIdx = 0; }
@@ -4495,6 +4595,14 @@
         // Checkbox toggle save
         async function persistRows(nextVars, nextSecretCols, nextRows) {
           const itemKey = isFlow ? item.name : item.id;
+          // An empty cell would replace the value from .env, so an environment variable only gets a
+          // column once a row sets it, and the other rows then point at the environment value.
+          nextVars = nextVars.filter((v) => {
+            if (!fromEnv(v)) return true;
+            if (!nextRows.some((r) => r.values[v])) return false;
+            nextRows.forEach((r) => { if (!r.values[v]) r.values[v] = "${" + v + "}"; });
+            return true;
+          });
           await apiJson("/api/datasets/save", {
             kind,
             name: itemKey,
@@ -4560,6 +4668,25 @@
           });
         }
 
+        // Remove a variable column
+        host.querySelectorAll("[data-ds-remove-var]").forEach((b) => {
+          b.addEventListener("click", async () => {
+            const v = b.dataset.dsRemoveVar;
+            if (STATE.stepDrafts[draftKey]) {
+              toast("Save your step changes first, then remove the variable.", "error");
+              return;
+            }
+            const filled = rows.filter((r) => { const c = (r.cells || {})[v]; return c && c.kind !== "empty"; }).length;
+            const msg = `Remove the variable '${v}'?${filled ? ` Its values in ${plural(filled, "data row")} are deleted.` : ""} This cannot be undone.`;
+            if (!(await uiConfirm(msg, { title: "Remove variable", okLabel: "Remove", danger: true }))) return;
+            try {
+              await apiJson("/api/datasets/remove-variable", { kind, name: isFlow ? item.name : item.id, variable: v });
+              await loadOverview({ skipAutoSync: true, preserveFormInputs: true });
+              toast(`Removed ${v}.`, "ok");
+            } catch (err) { toastError(err); }
+          });
+        });
+
         // Add Variable
         const addVarBtn = host.querySelector("[data-ds-add-var]");
         if (addVarBtn) {
@@ -4586,9 +4713,10 @@
                 const isSec = secretSet.has(v);
                 const val = !c ? "" : (c.kind === "secret_literal" ? "" : c.display);
                 const ph = isSec ? (c && c.kind === "secret_literal" ? "•••••• (leave blank to keep, or enter ${ENV_VAR})" : "${QA_PASS} or secret") : "value";
+              const hint = fromEnv(v) ? "leave blank to use the .env or environment value" : ph;
                 return `<div>
                   <label>${esc(v)}${isSec ? ' <span class="muted">(secret, use ${ENV_VAR} when possible)</span>' : ""}</label>
-                  <input type="text" data-ds-field="${esc(v)}" data-ds-had-secret="${c && c.kind === "secret_literal" ? "1" : "0"}" value="${esc(val)}" placeholder="${esc(ph)}" />
+                  <input type="text" data-ds-field="${esc(v)}" data-ds-had-secret="${c && c.kind === "secret_literal" ? "1" : "0"}" value="${esc(val)}" placeholder="${esc(hint)}" />
                 </div>`;
               }).join("")
             : '<p class="muted" style="margin:0;">No variables yet. Click <strong>+ Variable</strong> first or import a CSV.</p>';
@@ -4677,18 +4805,12 @@
                 });
               } else {
                 await apiJson("/api/specs/save", {
+                  // Only the steps change. The server keeps every other field of this file.
+                  source_path: item.source_path,
                   id: item.id,
                   title: item.title,
                   suite: item.suite,
-                  reset: item.reset,
-                  platforms: item.platforms,
-                  tags: item.tags,
-                  expected: item.expected,
-                  references: item.references || [],
-                  params: item.params,
-                  setup: item.setup,
-                  steps,
-                  teardown: item.teardown
+                  steps
                 });
               }
               clearStepsDirty();
@@ -4725,7 +4847,13 @@
             try {
               const steps = readStepRows(stepsCont);
               if (isFlow) {
-                const newName = host.querySelector(".ds-set-name").value.trim();
+                let newName = host.querySelector(".ds-set-name").value.trim();
+                if (!newName) throw new Error("Workflow name is required.");
+                if (newName !== item.name) {
+                  const renamed = await apiJson("/api/flows/rename", { name: item.name, new_name: newName });
+                  newName = renamed.name || newName;
+                  STATE.selectedFlowName = newName;
+                }
                 const params = host.querySelector(".ds-set-params").value.split(",").map((x) => x.trim()).filter(Boolean);
                 const notes = host.querySelector(".ds-set-notes").value;
                 const flowRefs = host.querySelector(".ds-set-refs").value.split(/[\s,]+/).map((x) => x.trim()).filter(Boolean);
@@ -4737,7 +4865,9 @@
                 const plats = [];
                 if (host.querySelector(".ds-set-plat-and").checked) plats.push("android");
                 if (host.querySelector(".ds-set-plat-ios").checked) plats.push("ios");
-                await apiJson("/api/specs/save", {
+                if (!newId) throw new Error("Journey ID is required.");
+                const saved = await apiJson("/api/specs/save", {
+                  source_path: item.source_path,
                   id: newId,
                   title: host.querySelector(".ds-set-title").value.trim(),
                   suite: suiteVal,
@@ -4748,8 +4878,9 @@
                   platforms: plats.length ? plats : ["android"],
                   steps
                 });
-                STATE.selectedSpecId = newId;
+                STATE.selectedSpecId = saved.id || newId;
               }
+              clearStepsDirty();
               b.hidden = false; setBannerKind(b, "ok"); b.textContent = "Saved settings.";
               toast("Saved settings.", "ok");
               await loadOverview({ skipAutoSync: true, preserveFormInputs: true });
@@ -4828,6 +4959,11 @@
         if (!ctx) return;
         const raw = $("addVarNameInput").value.trim().replace(/[^A-Za-z0-9_]+/g, "_");
         if (!raw) return;
+        if (STATE.overview && (STATE.overview.env_variables || []).includes(raw) && ctx.variables.includes(raw)) {
+          toast(`${raw} already has a value from .env or the environment. Edit a row to use another value there.`, "ok");
+          $("addVarDialog").close();
+          return;
+        }
         const nextVars = ctx.variables.includes(raw) ? ctx.variables : [...ctx.variables, raw];
         const nextSec = $("addVarSecretChk").checked && !ctx.secretCols.includes(raw)
           ? [...ctx.secretCols, raw]
@@ -6946,6 +7082,8 @@
             $("runLiveLog").scrollTop = $("runLiveLog").scrollHeight;
           }
           $("btnStopLiveRun").hidden = !st.running;
+          $("btnStopLiveRun").disabled = st.status === "stopping";
+          $("btnStopLiveRun").textContent = st.status === "stopping" ? "Stopping..." : "Stop run";
           $("btnDismissRun").hidden = Boolean(st.running);
           // Step screenshots land on disk as the run goes, so show the newest one every couple of seconds.
           STATE.runShotTick = (STATE.runShotTick || 0) + 1;
@@ -7011,7 +7149,7 @@
         STATE.pollTimer = setInterval(pollRunStatus, 1000);
         pollRunStatus();
       }
-      window.addEventListener("beforeunload", (e) => { if (STATE.stepsDirty) { e.preventDefault(); e.returnValue = ""; } });
+      window.addEventListener("beforeunload", (e) => { if (hasUnsavedSteps()) { e.preventDefault(); e.returnValue = ""; } });
       async function answerHandoff(answer) {
         const box = $("runOtpBox");
         const id = box.dataset.otpId ? Number(box.dataset.otpId) : null;
@@ -7036,7 +7174,13 @@
       $("btnRunHandoffSkip").addEventListener("click", () => answerHandoff("skip"));
       $("btnRunHandoffFail").addEventListener("click", () => answerHandoff("fail"));
       $("runOtpInput").addEventListener("keydown", (e) => { if (e.key === "Enter") answerHandoff("done"); });
-      $("btnStopLiveRun").addEventListener("click", async () => { await apiJson("/api/runs/stop", {}); pollRunStatus(); });
+      $("btnStopLiveRun").addEventListener("click", async () => {
+        const b = $("btnStopLiveRun");
+        b.disabled = true;
+        b.textContent = "Stopping...";
+        try { await apiJson("/api/runs/stop", {}); } catch (err) { b.disabled = false; b.textContent = "Stop run"; toastError(err); }
+        pollRunStatus();
+      });
       $("btnDismissRun").addEventListener("click", async () => {
         // Clears the last run on the server too, so the card stays gone after a reload.
         try { await apiJson("/api/runs/clear", {}); } catch (_) {}
@@ -7358,12 +7502,12 @@
         }
         next = String(next || "").trim();
         if (!next || next === current) return;
-        const unsaved = STATE.stepsDirty ? "\n\nThis test has changes you have not saved. Switching now discards them." : "";
+        const unsaved = hasUnsavedSteps() ? "\n\nThis test has changes you have not saved. Switching now discards them." : "";
         const ok = await uiConfirm(`Switch to ${next}?\n\nYour current folder stays where it is. If the new folder is empty, QAlprit adds its starter files.${unsaved}`, { title: "Change workspace folder", okLabel: "Switch", danger: Boolean(unsaved) });
         if (!ok) return;
         try {
           const saved = await apiJson("/api/system/preferences", { workspace_dir: next });
-          STATE.stepsDirty = false;
+          STATE.stepDrafts = {};
           await loadOverview({ skipAutoSync: true });
           loadSystemPreflight();
           toast("Workspace folder is now " + saved.workspace_dir, "ok");
@@ -7667,6 +7811,13 @@
         if (!next || next === name) return;
         const res = await apiJson("/api/flows/rename", { name, new_name: next });
         STATE.selectedFlowName = res.name || next;
+        // Unsaved step edits follow the workflow to its new name.
+        const cont = $("workflowDetailHost").querySelector(".ds-steps-container");
+        if (STATE.stepDrafts["flow:" + name]) {
+          const rowsNow = cont && cont._draftKey === "flow:" + name ? Array.from(cont.children) : STATE.stepDrafts["flow:" + name];
+          delete STATE.stepDrafts["flow:" + name];
+          STATE.stepDrafts["flow:" + STATE.selectedFlowName] = rowsNow;
+        }
         await loadOverview(RELOAD_OPTS);
         const refs = Number(res.updated_references || 0);
         toast(`Renamed to ${res.name || next}.${refs ? ` Updated ${plural(refs, "file")} that use it.` : ""}`, "ok");
@@ -7694,6 +7845,7 @@
           await apiJson("/api/specs/delete", { source_path: item.source_path });
           if (STATE.selectedSpecId === item.id) STATE.selectedSpecId = "";
         }
+        delete STATE.stepDrafts[`${kind}:${label}`];
         await loadOverview(RELOAD_OPTS);
         toast(`Deleted ${label}.`, "ok");
         return true;
