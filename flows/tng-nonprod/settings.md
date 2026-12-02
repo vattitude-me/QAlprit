@@ -219,7 +219,8 @@ steps:
   - assert_text: {target: tng_settings.low_balance_field, params: {index: "0"}, equals: "${threshold}", timeout: 15}
   - tap: tng_common.app_bar_back
   - wait_for_visible: {target: tng_settings.low_balance_row, timeout: 15}
-  - tap: tng_common.app_bar_back
+  # Manage notifications has no StarlingAppBarBackButton, only a "Back" view that is not clickable.
+  - back: true
   # App theme: switch and switch back.
   - scroll_until_visible: {target: tng_settings.row, params: {text: "App theme"}, max_swipes: 3}
   - tap: {target: tng_settings.row, params: {text: "App theme"}}
