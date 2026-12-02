@@ -142,15 +142,15 @@ def test_apps_in_subfolders_are_listed_and_deletable(tmp_path: Path) -> None:
 
     nested = tmp_path / "apps" / "android"
     nested.mkdir(parents=True)
-    (nested / "tng.apk").write_bytes(b"apk")
+    (nested / "demo.apk").write_bytes(b"apk")
     (tmp_path / "apps" / "top.apk").write_bytes(b"apk")
     (nested / "notes.txt").write_text("skip", encoding="utf-8")
 
     listed = {a["rel_path"] for a in list_workspace_apps(tmp_path)}
-    assert listed == {"apps/android/tng.apk", "apps/top.apk"}
+    assert listed == {"apps/android/demo.apk", "apps/top.apk"}
 
-    assert delete_workspace_app(tmp_path, "apps/android/tng.apk")["deleted_path"] == "apps/android/tng.apk"
-    assert not (nested / "tng.apk").exists()
+    assert delete_workspace_app(tmp_path, "apps/android/demo.apk")["deleted_path"] == "apps/android/demo.apk"
+    assert not (nested / "demo.apk").exists()
     with pytest.raises(ValueError):
         delete_workspace_app(tmp_path, "apps/android/../../outside.apk")
 

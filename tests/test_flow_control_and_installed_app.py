@@ -234,15 +234,15 @@ def test_validator_accepts_a_valid_repeat_with_the_round_variable(tmp_path: Path
 
 
 def test_launched_app_id_reads_the_first_launch_step() -> None:
-    steps = [normalize_step("back"), normalize_step({"launch": {"app": "ca.tng.app", "restart": True}})]
-    assert launched_app_id(steps) == "ca.tng.app"
+    steps = [normalize_step("back"), normalize_step({"launch": {"app": "com.example.app", "restart": True}})]
+    assert launched_app_id(steps) == "com.example.app"
     assert launched_app_id([normalize_step({"launch": "app"})]) == ""
 
 
 def test_reinstall_without_an_app_file_never_uninstalls() -> None:
     driver = FakeDriver()
     profile = DeviceProfile(platform="android", target_type="device", device_name="phone")
-    ok, msg = apply_app_reset(driver, "reinstall", app_id="ca.tng.app", profile=profile, app_path=None, masker=EnvContext(variables={}).masker)
+    ok, msg = apply_app_reset(driver, "reinstall", app_id="com.example.app", profile=profile, app_path=None, masker=EnvContext(variables={}).masker)
     assert not ok
     assert "needs the app file" in msg
     assert not any(c[0] == "remove_app" for c in driver.calls)
@@ -251,7 +251,7 @@ def test_reinstall_without_an_app_file_never_uninstalls() -> None:
 def test_ios_clear_data_without_an_app_file_never_uninstalls() -> None:
     driver = FakeDriver(platform="ios")
     profile = DeviceProfile(platform="ios", target_type="simulator", device_name="sim")
-    ok, _ = apply_app_reset(driver, "clear_data", app_id="ca.tng.app", profile=profile, app_path=None, masker=EnvContext(variables={}).masker)
+    ok, _ = apply_app_reset(driver, "clear_data", app_id="com.example.app", profile=profile, app_path=None, masker=EnvContext(variables={}).masker)
     assert not ok
     assert not any(c[0] == "remove_app" for c in driver.calls)
 
@@ -260,11 +260,11 @@ def test_run_without_app_file_uses_the_journeys_launch_step(tmp_path: Path) -> N
     driver = FakeDriver()
     driver.add_element("accessibility_id", "home_title")
     env_cfg = EnvironmentConfig(default_timeout=0.3)  # no package in the environment
-    spec = _spec([{"launch": {"app": "ca.tng.app", "restart": True}}, {"assert_visible": "home.title"}], reset="clear_data")
+    spec = _spec([{"launch": {"app": "com.example.app", "restart": True}}, {"assert_visible": "home.title"}], reset="clear_data")
     res = _runner(tmp_path, driver, env_cfg=env_cfg).run([spec])
     assert res.summary.passed == 1, res.tests[0].attempts[-1].error
-    assert ("is_app_installed", "ca.tng.app") in driver.calls
-    assert ("activate_app", "ca.tng.app") in driver.calls
+    assert ("is_app_installed", "com.example.app") in driver.calls
+    assert ("activate_app", "com.example.app") in driver.calls
 
 
 def test_run_without_app_file_fails_clearly_when_the_app_is_missing(tmp_path: Path) -> None:
@@ -280,14 +280,14 @@ def test_run_without_app_file_fails_clearly_when_the_app_is_missing(tmp_path: Pa
 def test_installed_app_problems_names_what_is_missing() -> None:
     env_cfg = EnvironmentConfig()
     no_app = TestSpec(id="A-1", title="a", reset="none", steps=[normalize_step("back")], source_path=_SRC)
-    reinstall = TestSpec(id="A-2", title="b", reset="reinstall", steps=[normalize_step({"launch": "ca.tng.app"})], source_path=_SRC)
-    fine = TestSpec(id="A-3", title="c", reset="clear_data", steps=[normalize_step({"launch": "ca.tng.app"})], source_path=_SRC)
+    reinstall = TestSpec(id="A-2", title="b", reset="reinstall", steps=[normalize_step({"launch": "com.example.app"})], source_path=_SRC)
+    fine = TestSpec(id="A-3", title="c", reset="clear_data", steps=[normalize_step({"launch": "com.example.app"})], source_path=_SRC)
     problems = installed_app_problems([no_app, reinstall, fine], {}, env_cfg, "android")
     assert len(problems) == 2
     assert problems[0].startswith("A-1: no app to open")
     assert problems[1].startswith("A-2: Reset 'reinstall' needs the app file")
     # clear_data on iOS uninstalls, so it needs the file there.
-    ios_fine = TestSpec(id="A-4", title="d", reset="clear_data", platforms=["ios"], steps=[normalize_step({"launch": "ca.tng.app"})], source_path=_SRC)
+    ios_fine = TestSpec(id="A-4", title="d", reset="clear_data", platforms=["ios"], steps=[normalize_step({"launch": "com.example.app"})], source_path=_SRC)
     assert installed_app_problems([ios_fine], {}, env_cfg, "ios")[0].startswith("A-4: Reset 'clear_data'")
 
 
@@ -308,4 +308,4 @@ def test_permission_dialog_buttons_are_detected() -> None:
     el = {"recommended_value": "com.android.permissioncontroller:id/permission_allow_button"}
     assert is_system_dialog_element(el)
     assert is_system_dialog_element({"recommended_value": "Allow", "xml_snippet": 'package="com.google.android.permissioncontroller"'})
-    assert not is_system_dialog_element({"recommended_value": "ca.tng.app:id/continue"})
+    assert not is_system_dialog_element({"recommended_value": "com.example.app:id/continue"})

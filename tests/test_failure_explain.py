@@ -44,9 +44,9 @@ def test_connection_refused_means_appium_stopped() -> None:
     ],
 )
 def test_timeout_headline_names_the_element_and_flags_brittle_locators(value: str, hint_word: str) -> None:
-    reason = f"Timed out after 12.0s waiting for 'tng.code' on android [id={value}] (state=not_found, matches=0, polls=40)"
+    reason = f"Timed out after 12.0s waiting for 'login.code' on android [id={value}] (state=not_found, matches=0, polls=40)"
     out = explain_failure(reason, "locator_not_found")
-    assert out["headline"] == "Could not find tng.code within 12 s"
+    assert out["headline"] == "Could not find login.code within 12 s"
     assert hint_word in out["hint"]
 
 
