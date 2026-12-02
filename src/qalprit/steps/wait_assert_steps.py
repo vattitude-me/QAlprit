@@ -34,7 +34,16 @@ def _match_text_condition(actual: str, step: StepItem, ctx: StepContext) -> tupl
 
 def exec_wait(ctx: StepContext, step: StepItem) -> StepOutcome:
     seconds = float(step.params["seconds"])
-    time.sleep(seconds)
+    if ctx.check_stop is None:
+        time.sleep(seconds)
+        return StepOutcome()
+    end = time.monotonic() + seconds
+    while True:
+        ctx.check_stop()
+        left = end - time.monotonic()
+        if left <= 0:
+            break
+        time.sleep(min(0.25, left))
     return StepOutcome()
 
 

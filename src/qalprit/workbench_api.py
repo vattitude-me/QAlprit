@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import plistlib
 import re
@@ -12,6 +13,8 @@ import sys
 import threading
 import time
 import zipfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from glob import escape as glob_escape
 from pathlib import Path
@@ -702,8 +705,20 @@ def save_flow_spec(
     return {"ok": True, "name": rel_name, "source_path": dest.relative_to(project_root).as_posix()}
 
 
+# Front matter written by save_test_journey itself. Everything else in an edited file is carried over.
+_JOURNEY_FORM_KEYS = (
+    "id", "title", "tags", "platforms", "reset", "retries", "params", "setup", "steps", "teardown", "expected",
+    "references",
+)
+
+
 def save_test_journey(project_root: Path, payload: dict[str, Any]) -> dict[str, Any]:
-    """Save an end-to-end test journey (`specs/<suite>/<id>.md`) and verify it loads."""
+    """Save an end-to-end test journey (`specs/<suite>/<id>.md`) and verify it loads.
+
+    ``source_path`` names the file being edited. Fields the payload leaves out keep their saved
+    value, and a new ID or suite moves that file and its data rows instead of adding a second journey.
+    """
+    root = project_root.resolve()
     spec_id = _safe_slug(str(payload.get("id") or ""), "TEST-001")
     title = str(payload.get("title") or "").strip()
     if not title:
@@ -713,47 +728,170 @@ def save_test_journey(project_root: Path, payload: dict[str, Any]) -> dict[str, 
     if not steps:
         raise ValueError("Journey must contain at least one main step.")
 
-    specs_dir = (project_root / "specs").resolve()
+    specs_dir = (root / "specs").resolve()
     suite_dir = (specs_dir / suite).resolve()
     if not suite_dir.is_relative_to(specs_dir):
         raise ValueError("Suite path escapes specs/ directory.")
-    suite_dir.mkdir(parents=True, exist_ok=True)
     dest = (suite_dir / f"{spec_id}.md").resolve()
+
+    existing, errors_before = load_specs(specs_dir)
+    src: Path | None = None
+    old_meta: dict[str, Any] = {}
+    old_body = ""
+    old_id = ""
+    raw_source = str(payload.get("source_path") or "").strip()
+    if raw_source:
+        src = (root / raw_source.lstrip("/")).resolve()
+        if not src.is_relative_to(specs_dir) or not src.is_file():
+            raise ValueError(f"Test journey file not found: {raw_source}")
+        post = frontmatter.loads(src.read_text(encoding="utf-8"))
+        old_meta, old_body = dict(post.metadata or {}), post.content or ""
+        old_id = str(old_meta.get("id") or src.stem)
+        old_suite = str(old_meta.get("suite") or src.parent.name)
+        # The file name may differ from the ID. It only moves when the ID or the suite is changed.
+        if spec_id == _safe_slug(old_id, "TEST-001"):
+            spec_id = old_id
+            if suite == _safe_slug(old_suite, "smoke"):
+                dest = src
+        taken = any(s.source_path.resolve() != src and s.id.lower() == spec_id.lower() for s in existing)
+        same_file = dest.exists() and src.exists() and dest.samefile(src)
+        if (taken and spec_id != old_id) or (dest.exists() and not same_file):
+            raise ValueError(f"Test journey '{spec_id}' already exists. Choose another Journey ID.")
+
+    def field(key: str, default: Any) -> Any:
+        return payload[key] if key in payload and payload[key] is not None else old_meta.get(key, default)
 
     meta: dict[str, Any] = {
         "id": spec_id,
         "title": title,
-        "tags": [str(t).strip() for t in (payload.get("tags") or [suite]) if str(t).strip()],
-        "platforms": list(payload.get("platforms") or ["android"]),
-        "reset": str(payload.get("reset") or "clear_data"),
+        "tags": [str(t).strip() for t in (field("tags", None) or [suite]) if str(t).strip()],
+        "platforms": list(field("platforms", None) or ["android"]),
     }
-    if payload.get("retries") is not None and str(payload.get("retries")).strip() != "":
-        meta["retries"] = int(payload["retries"])
-    if payload.get("params"):
-        cleaned_params = [str(p).strip() for p in list(payload["params"]) if str(p).strip()]
-        if cleaned_params:
-            meta["params"] = cleaned_params
-    if payload.get("setup"):
-        meta["setup"] = list(payload["setup"])
+    for key, value in old_meta.items():
+        if key not in _JOURNEY_FORM_KEYS:
+            meta[key] = suite if key == "suite" else value
+    meta["reset"] = str(field("reset", None) or "clear_data")
+    retries = field("retries", None)
+    if retries is not None and str(retries).strip() != "":
+        meta["retries"] = int(retries)
+    cleaned_params = [str(x).strip() for x in (field("params", None) or []) if str(x).strip()]
+    if cleaned_params:
+        meta["params"] = cleaned_params
+    if field("setup", None):
+        meta["setup"] = list(field("setup", None))
     meta["steps"] = steps
-    if payload.get("teardown"):
-        meta["teardown"] = list(payload["teardown"])
-    if payload.get("expected"):
-        meta["expected"] = str(payload["expected"]).strip()
-    refs = payload.get("references")
+    if field("teardown", None):
+        meta["teardown"] = list(field("teardown", None))
+    if field("expected", None):
+        meta["expected"] = str(field("expected", "")).strip()
+    refs = field("references", None)
     if isinstance(refs, str):
         refs = [r for r in re.split(r"[\s,]+", refs) if r]
     if refs:
         meta["references"] = [str(r).strip() for r in refs if str(r).strip()]
 
-    dest.write_text(
-        _dump_frontmatter_md(meta, str(payload.get("notes") or f"# {spec_id}: {title}")),
-        encoding="utf-8",
-    )
+    body = str(payload.get("notes") or old_body or f"# {spec_id}: {title}")
+    if old_id and old_id != spec_id:
+        # The heading names the journey, so it follows the ID.
+        body = re.sub(rf"^(#\s+){re.escape(old_id)}(?=\s|:|$)", lambda m: m.group(1) + spec_id, body, count=1)
+
+    old_data = _dataset_files_for(root, "spec", old_id) if old_id and old_id != spec_id else []
+    moves = [(o, n) for o, n in zip(old_data, _dataset_files_for(root, "spec", spec_id)) if o.is_file() and o != n]
+    for old_file, new_file in moves:
+        if new_file.exists() and not new_file.samefile(old_file):
+            raise ValueError(
+                f"Data rows named '{spec_id}' already exist at {new_file.relative_to(root).as_posix()}. "
+                "Choose another Journey ID."
+            )
+
+    prev_text = dest.read_text(encoding="utf-8") if dest.is_file() else None
+    moving = src is not None and dest != src
+    suite_dir.mkdir(parents=True, exist_ok=True)
+    if moving:
+        src.replace(dest)  # type: ignore[union-attr]
+    src_text = dest.read_text(encoding="utf-8") if moving else prev_text
+    dest.write_text(_dump_frontmatter_md(meta, body), encoding="utf-8")
     specs, errors = load_specs(specs_dir)
+    # A broken file elsewhere is reported on its own and must not block this save.
+    errors = [e for e in errors if e not in errors_before]
     if not any(s.id == spec_id for s in specs) or errors:
+        if src is not None and src_text is not None:
+            # Put the edited journey back as it was.
+            dest.write_text(src_text, encoding="utf-8")
+            if moving:
+                dest.replace(src)
         raise ValueError(f"Journey parse error: {'; '.join(errors) or 'failed to load'}")
-    return {"ok": True, "id": spec_id, "suite": suite, "source_path": dest.relative_to(project_root).as_posix()}
+    for old_file, new_file in moves:
+        new_file.parent.mkdir(parents=True, exist_ok=True)
+        old_file.replace(new_file)
+    return {"ok": True, "id": spec_id, "suite": suite, "source_path": dest.relative_to(root).as_posix()}
+
+
+def remove_dataset_variable(project_root: Path, kind: str, name: str, variable: str) -> dict[str, Any]:
+    """Remove a variable column, with its values, from a workflow or journey.
+
+    Refused while a step still needs it, unless the environment gives it a value.
+    """
+    from qalprit.datasets import extract_variables_from_steps, save_datasets
+
+    root = project_root.resolve()
+    if kind not in ("flow", "spec"):
+        raise ValueError("kind must be 'flow' or 'spec'.")
+    var = (variable or "").strip()
+    flows, _ = load_flows(root / "flows")
+    if kind == "flow":
+        item: Any = flows.get(name)
+        steps = list(item.steps) if item else []
+    else:
+        specs, _ = load_specs(root / "specs")
+        item = next((s for s in specs if s.id == name), None)
+        steps = [*item.setup, *item.steps, *item.teardown] if item else []
+    if item is None:
+        raise ValueError(f"'{name}' was not found.")
+
+    bundle = load_datasets(root, kind, name)  # type: ignore[arg-type]
+    if not var or (var not in bundle.variables and var not in item.params):
+        raise ValueError(f"'{var}' is not a variable of '{name}'.")
+    used = var in extract_variables_from_steps(steps, flows=flows if kind == "spec" else None)
+    if kind == "flow" and not used:
+        used = f"{{{var}}}" in json.dumps([s.params for s in steps], default=str)
+    if used and var not in environment_variable_names(root):
+        raise ValueError(
+            f"The steps still use ${{{var}}}. Change it there first, save, then remove the variable."
+        )
+
+    if var in bundle.variables:
+        bundle.variables.remove(var)
+        rows = [r.model_dump() for r in bundle.rows]
+        save_datasets(
+            root, kind, name,  # type: ignore[arg-type]
+            {"variables": bundle.variables, "secret_columns": bundle.secret_columns, "rows": rows},
+        )
+    if var in item.params:
+        post = frontmatter.loads(item.source_path.read_text(encoding="utf-8"))
+        meta = dict(post.metadata or {})
+        left = [p for p in (meta.get("params") or []) if str(p).strip() != var]
+        if left:
+            meta["params"] = left
+        else:
+            meta.pop("params", None)
+        item.source_path.write_text(_dump_frontmatter_md(meta, post.content or ""), encoding="utf-8")
+    return {"ok": True, "variable": var}
+
+
+def environment_variable_names(project_root: Path) -> set[str]:
+    """Names (never values) that the .env files or environments.yaml give a value."""
+    from qalprit.env_loader import load_env
+
+    names = set(load_env(project_root).variables)
+    try:
+        envs = load_environments(project_root / "config" / "environments.yaml")
+    except Exception:
+        envs = {}
+    for env_name, cfg in envs.items():
+        names |= set(cfg.as_env_vars())
+        names |= set(load_env(project_root, env_name=env_name, include_os_env=False).variables)
+    return names
 
 
 def _suite_id_prefix(suite: str) -> str:
@@ -1371,6 +1509,7 @@ class RunJobManager:
         self._lock = threading.Lock()
         self._cancel_event = threading.Event()
         self._active_mgr: AppiumManager | None = None
+        self._worker: threading.Thread | None = None
         self._started_monotonic: float | None = None
         self._results_dir: Path | None = None
         self._state: dict[str, Any] = {
@@ -1479,7 +1618,8 @@ class RunJobManager:
 
     def _set_progress(self, phase: str, pct: int) -> None:
         with self._lock:
-            self._state["phase"] = phase
+            if self._state["status"] != "stopping":
+                self._state["phase"] = phase
             self._state["progress_pct"] = max(0, min(100, pct))
 
     def _on_step_progress(self, event: dict[str, Any], row_index: int = 1, row_total: int = 1, row_name: str = "") -> None:
@@ -1504,13 +1644,27 @@ class RunJobManager:
             self._state["phase"] = "Stopping"
             run_id = self._state["run_id"]
             self._state["logs"].append(f"[{run_id}] Stop requested by user — halting test run...")
-            mgr = self._active_mgr
+            mgr, worker = self._active_mgr, self._worker
 
-        if mgr is not None:
-            try:
-                mgr.__exit__(None, None, None)
-            except Exception:
-                pass
+        def _force() -> None:
+            # The run stops at its next device command. One that hangs is cut off by closing Appium.
+            if worker is not None:
+                worker.join(timeout=3.0)
+                if not worker.is_alive():
+                    return
+            # Until the run ends, so a server that was still starting is closed as well.
+            while mgr is not None:
+                try:
+                    mgr.__exit__(None, None, None)
+                except Exception:
+                    pass
+                if worker is None:
+                    return
+                worker.join(timeout=1.0)
+                if not worker.is_alive():
+                    return
+
+        threading.Thread(target=_force, name="qalprit-stop-run", daemon=True).start()
         return {"ok": True, "running": True, "status": "stopping"}
 
     def start(self, project_root: Path, results_dir: Path, payload: dict[str, Any]) -> dict[str, Any]:
@@ -1535,11 +1689,26 @@ class RunJobManager:
             from qalprit.ai_review import review_run_dir
 
             self._set_progress("Checking screenshots with AI", self.status()["progress_pct"])
-            try:
-                out = review_run_dir(project_root, target_dir, provider=ai_provider)
-            except Exception as exc:
-                self._append_log(f"AI check skipped: {exc}")
+            # In its own thread, so Stop does not wait for the AI provider.
+            box: dict[str, Any] = {}
+
+            def _review() -> None:
+                try:
+                    box["out"] = review_run_dir(project_root, target_dir, provider=ai_provider)
+                except Exception as exc:
+                    box["error"] = exc
+
+            th = threading.Thread(target=_review, name="qalprit-ai-check", daemon=True)
+            th.start()
+            while th.is_alive():
+                if self._cancel_event.is_set():
+                    self._append_log("AI check left unfinished. The test results are saved.")
+                    return
+                th.join(timeout=0.25)
+            if "error" in box:
+                self._append_log(f"AI check skipped: {box['error']}")
                 return
+            out = box["out"]
             for t in out.get("tests") or []:
                 fails = sum(1 for v in (t.get("steps") or {}).values() if v.get("verdict") == "fail")
                 note = f" ({t['error']})" if t.get("error") else ""
@@ -1695,11 +1864,26 @@ class RunJobManager:
             appium_log_path = run_dir / "appium.log"
             masker = val.env_ctx.masker if val.env_ctx else None
             shared_driver: Any = None
+
+            @contextmanager
+            def _close_shared() -> Iterator[None]:
+                # A batch keeps one session open. Close it before Appium, also when the run is stopped.
+                nonlocal shared_driver
+                try:
+                    yield
+                finally:
+                    if shared_driver is not None:
+                        try:
+                            shared_driver.quit()
+                        except Exception:
+                            pass
+                        shared_driver = None
+
             try:
                 mgr = AppiumManager(log_path=appium_log_path, masker=masker)
                 with self._lock:
                     self._active_mgr = mgr
-                with mgr:
+                with mgr, _close_shared():
                     if self._cancel_event.is_set():
                         raise InterruptedError("Stopped by user.")
                     if is_batch:
@@ -1755,6 +1939,7 @@ class RunJobManager:
                                 dataset_name=row.name,
                                 dataset_expected=row.expected,
                                 reset_override=reset_override,
+                                should_stop=self._cancel_event.is_set,
                                 on_progress=lambda ev, i=idx, name=row.name: self._on_step_progress(ev, i, total_ds, name),
                             )
                             sub_res = runner.run(
@@ -1764,6 +1949,8 @@ class RunJobManager:
                                 close_driver=False,
                             )
                             shared_driver = runner._last_driver
+                            if sub_res.interrupted and self._cancel_event.is_set():
+                                raise InterruptedError("Stopped by user.")
                             write_results_json(sub_res, sub_dir / "results.json", masker=masker)
                             generate_reports(sub_res, sub_dir, masker=masker)
                             if ai_review_after:
@@ -1791,12 +1978,6 @@ class RunJobManager:
                                     "error": first_err or "",
                                 }
                             )
-                        if shared_driver is not None:
-                            try:
-                                shared_driver.quit()
-                            except Exception:
-                                pass
-                            shared_driver = None
                         batch_summary = {
                             "total": total_ds,
                             "passed": total_passed,
@@ -1850,6 +2031,7 @@ class RunJobManager:
                             redact_screenshots=redact_override,
                             screenshots=screenshot_mode,
                             reset_override=reset_override,
+                            should_stop=self._cancel_event.is_set,
                             on_progress=self._on_step_progress,
                         )
                         run_result = runner.run(
@@ -1878,7 +2060,7 @@ class RunJobManager:
                     self._state["elapsed_sec"] = elapsed
                     self._state["summary"] = summary
                     self._state["report_url"] = report_url
-            except InterruptedError:
+            except (InterruptedError, KeyboardInterrupt):
                 self._append_log(f"[{run_id}] Stopped by user.")
                 with self._lock:
                     elapsed = round(time.monotonic() - (self._started_monotonic or time.monotonic()), 1)
@@ -1912,5 +2094,6 @@ class RunJobManager:
                     self._active_mgr = None
 
         t = threading.Thread(target=_worker, daemon=True)
+        self._worker = t
         t.start()
         return {"dry_run": False, "started": True, "run_id": run_id}

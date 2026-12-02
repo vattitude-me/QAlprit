@@ -6,6 +6,7 @@ import base64
 import ipaddress
 import json
 import mimetypes
+import os
 import platform
 import re
 from dataclasses import asdict
@@ -47,6 +48,8 @@ from qalprit.workbench_api import (
     delete_screen_locator,
     delete_test_journey,
     delete_workspace_app,
+    environment_variable_names,
+    remove_dataset_variable,
     rename_flow_spec,
     duplicate_flow_spec,
     duplicate_test_journey,
@@ -217,6 +220,7 @@ def collect_workspace_overview(
             parse_warnings.append(f"datasets/{folder}/{name}.csv could not be read: {exc}")
             return DatasetBundle(target_kind=kind, target_name=name, variables=[], secret_columns=[], rows=[])  # type: ignore[arg-type]
 
+    env_names = environment_variable_names(root)
     specs_payload: list[dict[str, Any]] = []
     for s in specs:
         ds_bundle = _datasets_or_warn("spec", s.id)
@@ -232,6 +236,8 @@ def collect_workspace_overview(
                 "targets": s.targets,
                 "priority": s.priority,
                 "params": merged_params,
+                "declared_params": list(s.params),
+                "detected_params": detected_vars,
                 "reset": s.reset,
                 "retries": s.retries,
                 "expected": s.expected,
@@ -260,6 +266,7 @@ def collect_workspace_overview(
                 "name": f.name,
                 "params": merged_params,
                 "declared_params": f.params,
+                "detected_params": detected_vars,
                 "platforms": list(f.platforms),
                 "apps": dict(f.apps),
                 "references": list(f.references),
@@ -273,6 +280,7 @@ def collect_workspace_overview(
             }
         )
 
+    used_names = {v for entry in [*specs_payload, *flows_payload] for v in entry["params"]}
     return {
         "tool": "QAlprit",
         "version": __version__,
@@ -287,6 +295,8 @@ def collect_workspace_overview(
         "batches": batches,
         "corrupt_runs": corrupt_runs,
         "parse_warnings": parse_warnings,
+        # Names only, and without the computer's own variables unless a test uses them.
+        "env_variables": sorted(env_names - set(os.environ) | (env_names & used_names)),
         "specs": specs_payload,
         "flows": flows_payload,
         "screens": screens_list,
@@ -1031,6 +1041,17 @@ class _WorkbenchHandler(BaseHTTPRequestHandler):
                     raise ValueError("Valid 'kind' (flow|spec) and 'name' are required.")
                 bundle = save_datasets(self.project_root, kind, name, body)  # type: ignore[arg-type]
                 self._send_json({"ok": True, "bundle": mask_bundle_for_ui(bundle)})
+                return
+
+            if req_path == "/api/datasets/remove-variable":
+                self._send_json(
+                    remove_dataset_variable(
+                        self.project_root,
+                        kind=str(body.get("kind") or ""),
+                        name=str(body.get("name") or ""),
+                        variable=str(body.get("variable") or ""),
+                    )
+                )
                 return
 
             if req_path == "/api/datasets/import-csv":

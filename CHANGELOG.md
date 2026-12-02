@@ -12,6 +12,23 @@ Ideas planned for a later release. Nothing here ships yet.
 
 ---
 
+## [v0.1.53] - 2026-12-02
+
+### Editing a journey
+- Changing a journey's ID or suite in Settings now updates that journey. The file and its data rows move with it. Before, the save wrote a second journey and left the first one. An ID that is already taken is refused, and nothing changes. Past runs keep the old ID.
+- Saving steps or settings keeps every other field of the file (`targets`, `auto_accept_alerts`, `params`, setup, teardown, notes). Before, the Workbench dropped the fields it has no input for. The save sends `source_path`, and the server fills in what the page did not send.
+- Variables used in the steps show up in the journey while you type. Unsaved steps stay when you change tabs. Make variables on a workflow step turns its fixed values into variables and fills the data rows with them.
+- Each variable column has a × that removes it. A variable the steps still use cannot be removed, unless `.env` or the environment provides it. New endpoint: `/api/datasets/remove-variable`.
+- A variable from `.env` or the environment is shown as such. It is never saved as a blank column, which used to replace the real value with nothing.
+
+### Stop run stops at once
+- Stop used to close Appium and nothing else. The test runner had no stop signal, so steps, retries, teardown and later tests carried on until they timed out. The Stop request also waited for Appium to close.
+- The runner now checks for a stop before each step, during waits and before each device call. It skips retries, teardown, later tests and later data rows, and closes the session. A device call that is already under way gets 3 seconds before Appium is closed.
+- An AI check in progress is dropped when you press Stop. The button reads Stopping... until the run ends.
+- Tests: `tests/test_journey_edit_and_stop.py`.
+
+---
+
 ## [v0.1.52] - 2026-12-02
 
 ### Change the workspace folder from the top bar

@@ -257,6 +257,26 @@ def apply_app_reset(
         return False, masker.mask(str(exc))
 
 
+class RunStopped(KeyboardInterrupt):
+    """The person pressed Stop. Not an Exception, so no retry loop or optional step swallows it."""
+
+
+class StoppableDriver:
+    """Passes everything to the driver until the run is stopped, then refuses the next command."""
+
+    # Needed to close the session, so they still work after Stop.
+    _ALWAYS = frozenset({"quit", "capabilities", "is_fake"})
+
+    def __init__(self, driver: Any, should_stop: Callable[[], bool]) -> None:
+        self._driver = driver
+        self._should_stop = should_stop
+
+    def __getattr__(self, name: str) -> Any:
+        if name not in self._ALWAYS and self._should_stop():
+            raise RunStopped("Stopped by user.")
+        return getattr(self._driver, name)
+
+
 class TestRunner:
     """Executes validated TestSpecs against a DriverProtocol instance."""
 
@@ -289,7 +309,9 @@ class TestRunner:
         project_root: Path | None = None,
         screenshots: str | None = None,
         on_progress: Callable[[dict[str, Any]], None] | None = None,
+        should_stop: Callable[[], bool] | None = None,
     ) -> None:
+        self.should_stop = should_stop
         self.driver_factory = driver_factory
         self.on_progress = on_progress
         # Which test of the run is going, and how many planned steps came before it.
@@ -372,6 +394,10 @@ class TestRunner:
         if target == "device" and any(s.type == "biometric" for s in expanded_steps):
             return "Skipped: test contains biometric steps (simulator/emulator only)"
         return None
+
+    def _check_stop(self) -> None:
+        if self.should_stop is not None and self.should_stop():
+            raise RunStopped("Stopped by user.")
 
     def _report_progress(self, done: int, total: int, current: str, flow_name: str = "") -> None:
         """Tell the listener how far the test and the whole run are. A listener error never fails a run."""
@@ -487,6 +513,7 @@ class TestRunner:
             visual_diff_score: float | None = None
 
             try:
+                self._check_stop()
                 if step.type == REPEAT_NEXT:
                     if repeat_exc is not None:
                         raise repeat_exc
@@ -676,7 +703,10 @@ class TestRunner:
                     pass
                 driver = None
             if driver is None:
+                self._check_stop()
                 driver = self.driver_factory(auto_accept_override)
+                if self.should_stop is not None:
+                    driver = StoppableDriver(driver, self.should_stop)
                 current_alert_override = auto_accept_override
                 caps = getattr(driver, "capabilities", {}) or {}
                 if caps.get("platformVersion"):
@@ -824,6 +854,7 @@ class TestRunner:
                         run_dir=self.run_dir,
                         update_baselines=self.update_baselines,
                         dataset_vars=self.dataset_vars,
+                        check_stop=self._check_stop,
                     )
 
                     setup_results: list[StepResult] = []

@@ -105,6 +105,8 @@ class StepContext:
     update_baselines: bool = False
     dataset_vars: dict[str, str] = field(default_factory=dict)
     captured_vars: dict[str, str] = field(default_factory=dict)
+    # Raises when the person stopped the run. Long waits call it.
+    check_stop: Callable[[], None] | None = None
 
     @property
     def extra_env_vars(self) -> dict[str, str]:
