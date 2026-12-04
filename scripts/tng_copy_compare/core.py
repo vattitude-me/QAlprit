@@ -47,6 +47,8 @@ def reason(r):
     if re.search(r'force update|sanctioned|offline|no accounts|out of scope|call status|no transactions|forbearance|unverified email|frozen|restricted|dormant|deceased|dispute|suspicious|suspend',t): return 'Needs a special account state'
     if p=='password-reset-and-re-access': return 'Changes the test login or device'
     return 'No known blocker'
+EXCL={'Needs a special account state':'special account state','Needs a migrated or waitlisted customer':'migration customer',
+'Outside the app':'SMS, email or push, outside the app','Destructive: closes the account':'account closure'}
 S=[]
 for i,r in enumerate(D):
     k=key(r['screenId']); s=dict(i=i,id=r['screenId'],k=k,deck=r['deck'],sec=r['section'],scr=r['screen'],n=len(r['elements']),ex=EX.get(k))
@@ -55,5 +57,8 @@ for i,r in enumerate(D):
     elif not s['ex']: s['why']='Blocked: Cards tab never loads' if k=='manage-card/001' else reason(r)
     if s['ex']:
         s['live']={lg:out[(i,lg)][:2] for lg in s['ex'][0]}
+    # Agreed 2026-12-04: these can't be reached with a test account, so they are listed in a note, not counted.
+    if s['scope'] and not s['ex'] and s.get('why') in EXCL:
+        s['scope']=False; s['why']='Excluded: '+EXCL[s['why']]
     S.append(s)
 I=[s for s in S if s['scope']]
