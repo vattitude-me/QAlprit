@@ -1,6 +1,6 @@
 # TNG non-prod screen catalog: instructions for an AI agent
 
-Give this file to a coding agent (Claude Code, Antigravity, Copilot CLI or similar) that runs on a computer with an Android phone attached. The agent captures every screen of the Tangerine non-prod Android app, checks the copy against the last catalog, and builds a catalog a person can review in a browser.
+Give this file to a coding agent (Claude Code, Antigravity, Copilot CLI or similar) that runs on a computer with an Android phone attached. The agent captures every screen of the Tangerine non-prod Android app, checks the copy against the last catalog and the copy deck, and builds a catalog and a copy report a person can review in a browser.
 
 A person stays nearby. The agent drives the phone through `screen_capture.py`. The person takes over for anything the agent must not do: logging out, holding a cheque or an ID to the camera, taking a selfie, reading an SMS code.
 
@@ -9,6 +9,8 @@ A person stays nearby. The agent drives the phone through `screen_capture.py`. T
 - `results/tng-screen-catalog/index.html` with `img/`: one screenshot per screen, grouped by flow, each marked happy path or failure path, with a note on any copy problem.
 - `results/tng-screen-catalog/concerns.md`: every copy, text and button-label problem, sorted by severity, with the screen ids.
 - A zip of that folder named with the app build, for example `tng-screen-catalog-en-build418.zip`.
+- The same for French in `results/tng-screen-catalog-fr/`.
+- If the person has the copy check kit: `results/tng-copy-and-coverage-report.html`, which compares every copy deck screen with the app, and one zip for the team. See "Check the copy against the copy deck" below.
 
 ## Rules you must follow
 
@@ -26,6 +28,8 @@ The phone holds a real non-prod customer session. Breaking these rules can lock 
 9. Report what you see. A wrong or odd text is a finding, not something to work around. `MP-t-xxxxxxxx` prefixes are intentional dev labels in non-prod and are not findings.
 10. If a step needs a person (camera, SMS, logout), stop and ask. If a safety check in your own tool refuses an action, skip that screen, note it as not captured, and do not try again.
 11. Do not commit anything under `results/`, `.env` or any screenshot to a public repository. The catalog shows the test customer's details. Keep it private.
+12. Never run `adb shell uiautomator dump` or start a second Appium session while `serve` runs. It kills the session's UiAutomator2 server. If that happens, `S stop`, start `serve` again and call `S path <flow>` again.
+13. SMS codes: if the person says you may, read the newest code from the phone with `adb shell content query --uri content://sms/inbox --projection date:body --sort "date DESC"`, take the 4 to 8 digit code from a message newer than the moment you asked for it, and type it with `adb shell input text`. Do all of that in one script that never prints the message or the code. Otherwise the person types the code.
 
 ## Setup
 
@@ -57,6 +61,8 @@ The phone holds a real non-prod customer session. Breaking these rules can lock 
    TNG_PASSWORD=...
    TNG_ALIAS_EMAIL=...
    ```
+
+   For onboarding a new customer, the person also adds `TNG_NEW_PHONE`, `TNG_NEW_FIRST_NAME`, `TNG_NEW_LAST_NAME`, `TNG_NEW_DOB`, `TNG_NEW_EMAIL` and `TNG_NEW_ADDRESS`. Use them as `${TNG_NEW_PHONE}` and so on.
 
    The person fills in the values. Do not read them back.
 
@@ -147,6 +153,23 @@ Capture each flow in its own `S path <flow>` folder. Within a flow, capture the 
 | 19 | Live chat (`live_chat`) | Support, new conversation, contact options, Send us a message (empty and typed, then back), an archived conversation, start a live chat, attach menu, end chat, Call us chooser, Feedback | Sending a message, making a call, submitting feedback |
 | 20 | Cards (`cards`) | Cards tab, then again after about 45 seconds. In non-prod it never loads. | |
 
+### Second pass: screens the first pass missed
+
+The first catalog left gaps against the copy deck. Run these after the 20 flows, into `results/tng-capture-gaps/` with `--out` and `--paths-dir` set to that folder. Snap ids are 500 to 734, `gap_` path names. Their catalog flows are the "Gap run" entries in `FLOWS`.
+
+| Flow (`path` name) | Ids | Where | Stop before |
+|---|---|---|---|
+| `gap_statements` | 500 to 504 | Monthly list, custom date range, CSV and PDF options | Exporting |
+| `gap_transactions` | 510 to 524 | Change category, add a note, add an attachment, help, payee, a declined and an interest transaction | Saving anything |
+| `gap_insights` | 530 to 540 | Spending insights: sources, dates, categories, merchants | Saving anything |
+| `gap_profile` | 550 to 581 | Home address, tax details, income, privacy, devices, phone country list | Submitting anything. Remove device signs you out, so skip it |
+| `gap_spaces` | 600 to 630 | Create a Space, move $1 in and out, search, reorder, archive | Leave the test Space archived |
+| `gap_move_money` | 640 to 683 | Scheduled list, Autodeposit, transfer form, bill form, contacts | Sending, or saving a contact, payee or Autodeposit |
+| `gap_help` | 700 to 711 | Topics, support, message form, notifications | Sending a message |
+| `gap_open_account` | 720 to 734 | Spending Account, tax, account purpose, legal page | Submit |
+
+Write a short `FLOWS.md` in that folder: what each flow covered, where it stopped, money moved, Spaces left archived, and any shot that is wrong or repeated (keep those files, leave them out of the catalog).
+
 An agent's safety check may refuse to type and send a chat message. Then ask the person to send one test message themselves, or mark the sent-chat screens as not captured.
 
 Live chat and phone support are open Monday to Friday, 8 am to 8 pm ET. Outside those hours the chat starts but nobody answers. Note the time if that happens.
@@ -163,9 +186,24 @@ Onboarding needs a logged-out app, and only the person logs out. When they tell 
 - Every ID camera screen shows the licence. Black out the ID frame in the copies that go into the catalog, and give the raw files a `PII_` name. The selfie screens show only a drawn head.
 - The ID check compares the scan with the name, date of birth and address typed earlier. With test details it fails ("We couldn't verify you"), and the screens after it can't be reached.
 
+### Business onboarding, after the person resets the app
+
+This needs a fresh app, and only the person resets it. Capture it in its own folder (`results/tng-business-onboarding/`, path `biz_onboarding_en`, ids 801 and up, `biz_` names). Use the `TNG_NEW_*` values. The order seen on build 418:
+
+1. Debug menu. Switch "Show Business Waitlist" on, then off, or Become a client opens the business waitlist. Then Apply and continue.
+2. Privacy consent, Start, Become a client, Business Spending Account.
+3. Three business checks, each with a tick box: eligibility, restricted activities (a long list, so swipe and snap the middle too), business structure. Then Sign up now.
+4. Phone number: type `${TNG_NEW_PHONE}`. The app adds "ext." to it. A number used before, or the dataset number, may give "Invalid phone number". Then the SMS code (rule 13).
+5. Notifications: Not Now. Then "Passcode only" and the passcode twice.
+6. The app goes straight to the ID check. It does not ask for a password, name, birth date, address or email first.
+7. Select Canadian ID. The picker only opens when tapped near its right edge. Pick Driver's licence. The camera prompt says "Tangerine Business".
+8. The person scans the ID and takes the selfie. Stop and wait for them. Do not keep camera shots that show the ID in the catalog.
+
+Write `NOTES.md` in that folder: what ran, what was left out and why, what was not reached. Copy the kept screens into `results/tng-exploration/` as `8xx_biz_*` and add them to `FLOWS` as "Business onboarding (new customer)". Business Savings Account, TNG Business Debit and the screens after the ID match have not been captured yet.
+
 ### French
 
-After English, switch the app to French with `adb shell cmd locale set-app-locales ca.tangerine.mobile.banking.app.nonProd --locales fr-CA` (or the person picks Français in `adb shell am start -a android.settings.APP_LOCALE_SETTINGS -d package:ca.tangerine.mobile.banking.app.nonProd`). The app stays signed in. Use `--locales en-CA` to switch back. Capture the same flows into `results/tng-capture-fr/` with the same ids, gather them into `results/tng-exploration-fr/`, and build with `scripts/build_tng_screen_catalog_fr.py`. Check French copy for English text left in, untranslated codes, wrong accents and truncation. Switch the app back to English when done.
+The signed-in app follows the phone language. Setting only the app language (`cmd locale set-app-locales`) does not stick. Ask the person to switch the phone to French, or, if they allow it, open Settings > System > Languages and move Français to the top. Touch nothing else in Settings. The app stays signed in. When done, move English back to the top the same way. Capture the same flows into `results/tng-capture-fr/` with the same ids, gather them into `results/tng-exploration-fr/`, and build with `scripts/build_tng_screen_catalog_fr.py`. Check French copy for English text left in, untranslated codes, wrong accents and truncation. Switch the phone back to English when done.
 
 When you re-capture for a new build, move the old logged-in files in `results/tng-exploration-fr/` into a `_prev_build/` folder first (keep the `ob_` files and `notes.md`). If a screen cannot be captured again, copy its old file back and say in its note that it comes from the build before.
 
@@ -195,6 +233,60 @@ When you re-capture for a new build, move the old logged-in files in `results/tn
    cd results && zip -q -r -X ~/Documents/tng-screen-catalog-en-build<N>.zip tng-screen-catalog
    ```
 
+## Check the copy against the copy deck
+
+This step needs the copy check kit, a private folder at `results/tng-copy-compare/` that the person keeps on their computer. It is not in this repo, because it holds the bank's copy deck. If it is not there, skip this section and say so.
+
+The kit has a frozen baseline of an earlier build (`baseline-418/`, read-only, checked with `shasum -a 256 -c --quiet CHECKSUMS.txt`), the scripts in `scripts/`, and results in `out/`. Read its `README.md` first.
+
+### Quick check: what changed since the last build
+
+```bash
+python3 -I results/tng-copy-compare/scripts/compare.py results
+```
+
+It reads the live catalogs, the screen XML and the copy deck (`results/CopyDeck/`), and writes `out/compare.html`: changed text with a deck check, old findings still there, screens missing, screens new, and deck changes. Move the old build's screens out of `results/tng-screen-catalog*` and `results/tng-exploration*` first, or they count as the new build.
+
+### Full report: every copy deck screen against the app
+
+The report gives each copy deck screen one result: pass, minor, fail, blocked, or missed. Never edit the scripts in `scripts/`. Copy them into a dated folder, for example `out/update-<date>/`, and change the copy:
+
+| Script | What it does | What to change for new flows |
+|---|---|---|
+| `ext.py` | Reads the catalogs, screen XML and copy deck | Nothing. `TNG_RESULTS` points it at `results/` |
+| `m.py` | Matches deck text to screen text | Nothing |
+| `cov.py` | Finds the best captured screen for each deck screen | `AL`, which says which catalog flows may match each deck. Add the new flow names, or their screens never match |
+| `core.py` | Hand-made map of deck screens that were reached, and `reason()`, the rules that say why a deck screen was not run | Add deck screens the new flows reached (text match 0.4 or more) to the map. Add or change a rule when a reason changes, for example "business capture stopped at the ID check" |
+| `data.py` | Reads the findings from `concerns.md` and sets pass, minor or fail | Make sure it reads any new finding numbers. Skip entries with no severity, which are questions |
+| `build.py` | App flow list and the "not captured" list | Add the new flows and what was not captured |
+| `mk.py`, `t.html` | Builds the HTML with screenshots | Capture dates, the fix-first list, the limits text |
+
+Rebuild from that folder:
+
+```bash
+export TNG_RESULTS=$PWD/../../.. TNG_OUT=$PWD/report.html
+for s in m cov mk; do ../../../../.venv/bin/python -I -c "import sys;sys.path.insert(0,'.');exec(open('$s.py').read())" > $s.log; done
+```
+
+`mk.py` needs Pillow, which the repo `.venv` has. Check the logs, compare the totals with the last report, then copy `report.html` to `results/tng-copy-and-coverage-report.html`. Keep the old report under another name first. Add a short section to the kit's `README.md` saying what you changed.
+
+Not-run screens with no matching rule in `reason()` show as "No known blocker". That means nothing known stops the test account from reaching them. It does not prove they are reachable. Some were captured but matched too weakly. List the near misses (best match 0.25 to 0.4) so a person can check them by eye.
+
+### One zip for the team
+
+Put the report and both catalogs in one folder and zip it, named with the build:
+
+```
+tng-copy-report-build<N>/
+  START-HERE.html                  links to the four parts, one line on each
+  1-copy-and-coverage-report.html
+  2-screen-catalog-english/        index.html, img/, concerns.md
+  3-screen-catalog-french/         index.html, img/, concerns.md
+  4-build-compare.html             out/compare.html
+```
+
+Build it in a temporary folder, then `zip -q -r -X`. Before you zip, search every HTML and Markdown file for the test customer's name, email, phone number and address, and replace them (for example with `[name]`). Tell the person the zip still holds screenshots, which may show those details, and that it is for the team only.
+
 ## When you finish
 
 Tell the person:
@@ -203,6 +295,6 @@ Tell the person:
 - what is new, what is fixed and what is still there;
 - every screen you could not capture and why;
 - every real action you took (amounts sent, payments scheduled and cancelled, Spaces created and archived) and that every setting is back as it was;
-- where the zip is.
+- where the zips and the copy report are, and the report totals (run, pass, minor, fail, blocked, missed) against the last report.
 
 Then stop the session with `S stop`.
