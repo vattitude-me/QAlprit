@@ -1,0 +1,337 @@
+row,label,outcome,field,result,expected,captured
+1,P-1001,match,first_name,match,Ada,Ada
+1,P-1001,match,last_name,match,Lovelace,Lovelace
+1,P-1001,match,date_of_birth,cleaned,01/20/1979,"January 20, 1979 (aged 47 years)"
+1,P-1001,match,email,cleaned,ADA.LOVELACE@EXAMPLE.COM,ada.lovelace@example.com (Verified)
+1,P-1001,match,phone,match,416-555-0146,416-555-0146
+1,P-1001,match,address,cleaned,"972 Lakeshore Blvd, Calgary, AB T2P 2R2",972 Lakeshore Boulevard Calgary AB T2P 2R2
+1,P-1001,match,status,cleaned,closed,Closed
+2,P-1002,match,first_name,match,Grace,Grace
+2,P-1002,match,last_name,match,Liskov,Liskov
+2,P-1002,match,date_of_birth,cleaned,1969-04-06,"April 6, 1969 (aged 57 years)"
+2,P-1002,match,email,match,grace.liskov@example.com,grace.liskov@example.com
+2,P-1002,match,phone,cleaned,416-555-0154,(416) 555-0154
+2,P-1002,match,address,cleaned,"40 King St, Calgary, AB T2P 4C9",40 King Street Calgary AB T2P 4C9
+2,P-1002,match,status,cleaned,active,Active
+3,P-1003,match,first_name,match,Alan,Alan
+3,P-1003,match,last_name,match,Backus,Backus
+3,P-1003,match,date_of_birth,cleaned,1970-01-11,"January 11, 1970 (aged 56 years)"
+3,P-1003,match,email,cleaned,alan.backus@example.com,alan.backus@example.com (Verified)
+3,P-1003,match,phone,cleaned,416-555-0171,(416) 555-0171
+3,P-1003,match,address,cleaned,"647 Maple St, Halifax, NS B3H 1H1",647 Maple Street Halifax NS B3H 1H1
+3,P-1003,match,status,cleaned,active,Active
+4,P-1004,match,first_name,match,Katherine,Katherine
+4,P-1004,match,last_name,match,Easley,Easley
+4,P-1004,match,date_of_birth,cleaned,07/05/1998,"July 5, 1998 (aged 28 years)"
+4,P-1004,match,email,cleaned,katherine.easley@example.com,katherine.easley@example.com (Verified)
+4,P-1004,match,phone,cleaned,416-555-0147,(416) 555-0147
+4,P-1004,match,address,cleaned,"122 Cedar Ave, Unit 1772, Halifax, NS B3H 3D4",122 Cedar Avenue Unit 1772 Halifax NS B3H 3D4
+4,P-1004,match,status,cleaned,active,Active
+5,P-1005,match,first_name,match,Linus,Linus
+5,P-1005,match,last_name,match,Diffie,Diffie
+5,P-1005,match,date_of_birth,cleaned,1955-05-08,"May 8, 1955 (aged 71 years)"
+5,P-1005,match,email,cleaned,LINUS.DIFFIE@EXAMPLE.COM,linus.diffie@example.com
+5,P-1005,match,phone,cleaned,416-555-0159,+1 416 555 0159
+5,P-1005,match,address,cleaned,"635 Queen St, Unit 1494, Calgary, AB T2P 7Y6",635 Queen Street Unit 1494 Calgary AB T2P 7Y6
+5,P-1005,match,status,cleaned,closed,Closed
+6,P-1006,match,first_name,match,Margaret,Margaret
+6,P-1006,match,last_name,match,Johnson,Johnson
+6,P-1006,match,date_of_birth,cleaned,1976-11-22,"November 22, 1976 (aged 49 years)"
+6,P-1006,match,email,match,margaret.johnson@example.com,margaret.johnson@example.com
+6,P-1006,match,phone,match,416-555-0167,416-555-0167
+6,P-1006,match,address,cleaned,"256 Lakeshore Blvd, Vancouver, BC V6B 2S5",256 Lakeshore Boulevard Vancouver BC V6B 2S5
+6,P-1006,match,status,cleaned,active,Active
+7,P-1007,match,first_name,match,Dennis,Dennis
+7,P-1007,match,last_name,match,Knuth,Knuth
+7,P-1007,match,date_of_birth,cleaned,04/08/1990,"April 8, 1990 (aged 36 years)"
+7,P-1007,match,email,cleaned,dennis.knuth@example.com,dennis.knuth@example.com (Verified)
+7,P-1007,match,phone,match,416-555-0119,416-555-0119
+7,P-1007,match,address,cleaned,"296 King St, Toronto, ON M5V 3Y6",296 King Street Toronto ON M5V 3Y6
+7,P-1007,match,status,cleaned,active,Active
+8,P-1008,match,first_name,match,Barbara,Barbara
+8,P-1008,match,last_name,match,Clarke,Clarke
+8,P-1008,match,date_of_birth,cleaned,1956-12-18,"December 18, 1956 (aged 69 years)"
+8,P-1008,match,email,match,barbara.clarke@example.com,barbara.clarke@example.com
+8,P-1008,match,phone,cleaned,416-555-0108,+1 416 555 0108
+8,P-1008,match,address,cleaned,"784 Harbour Rd, Montreal, QC H2X 8S8",784 Harbour Road Montreal QC H2X 8S8
+8,P-1008,match,status,cleaned,active,Active
+9,P-1009,match,first_name,match,Edsger,Edsger
+9,P-1009,match,last_name,match,Lamport,Lamport
+9,P-1009,match,date_of_birth,cleaned,1955-10-31,"October 31, 1955 (aged 71 years)"
+9,P-1009,match,email,cleaned,EDSGER.LAMPORT@EXAMPLE.COM,edsger.lamport@example.com (Verified)
+9,P-1009,match,phone,cleaned,416-555-0185,+1 416 555 0185
+9,P-1009,match,address,cleaned,"64 Cedar Ave, Unit 1284, Vancouver, BC V6B 8J7",64 Cedar Avenue Unit 1284 Vancouver BC V6B 8J7
+9,P-1009,match,status,cleaned,active,Active
+10,P-1010,mismatch,first_name,match,Frances,Frances
+10,P-1010,mismatch,last_name,match,Conway,Conway
+10,P-1010,mismatch,date_of_birth,cleaned,11/21/1981,"November 21, 1981 (aged 44 years)"
+10,P-1010,mismatch,email,match,frances.conway@example.com,frances.conway@example.com
+10,P-1010,mismatch,phone,cleaned,416-555-0150,+1 416 555 0150
+10,P-1010,mismatch,address,cleaned,"174 King St, Calgary, AB T2P 5E4",174 King Street Calgary AB T2P 5E4
+10,P-1010,mismatch,status,mismatch,closed,Active
+11,P-1011,match,first_name,match,Donald,Donald
+11,P-1011,match,last_name,match,Ritchie,Ritchie
+11,P-1011,match,date_of_birth,cleaned,1957-03-25,"March 25, 1957 (aged 69 years)"
+11,P-1011,match,email,match,donald.ritchie@example.com,donald.ritchie@example.com
+11,P-1011,match,phone,match,416-555-0135,416-555-0135
+11,P-1011,match,address,cleaned,"172 Birch Cres, Calgary, AB T2P 3N9",172 Birch Crescent Calgary AB T2P 3N9
+11,P-1011,match,status,cleaned,active,Active
+12,P-1012,match,first_name,match,Radia,Radia
+12,P-1012,match,last_name,match,Lamarr,Lamarr
+12,P-1012,match,date_of_birth,cleaned,1984-02-18,"February 18, 1984 (aged 42 years)"
+12,P-1012,match,email,match,radia.lamarr@example.com,radia.lamarr@example.com
+12,P-1012,match,phone,cleaned,416-555-0101,(416) 555-0101
+12,P-1012,match,address,cleaned,"238 Lakeshore Blvd, Toronto, ON M5V 4V4",238 Lakeshore Boulevard Toronto ON M5V 4V4
+12,P-1012,match,status,cleaned,active,Active
+13,P-1013,match,first_name,match,Ken,Ken
+13,P-1013,match,last_name,match,Stroustrup,Stroustrup
+13,P-1013,match,date_of_birth,cleaned,07/28/1973,"July 28, 1973 (aged 53 years)"
+13,P-1013,match,email,cleaned,KEN.STROUSTRUP@EXAMPLE.COM,ken.stroustrup@example.com
+13,P-1013,match,phone,match,416-555-0116,416-555-0116
+13,P-1013,match,address,cleaned,"290 Maple St, Unit 959, Ottawa, ON K1P 6T6",290 Maple Street Unit 959 Ottawa ON K1P 6T6
+13,P-1013,match,status,cleaned,pending review,Pending review
+14,P-1014,mismatch,first_name,match,Hedy,Hedy
+14,P-1014,mismatch,last_name,match,Goldberg,Goldberg
+14,P-1014,mismatch,date_of_birth,cleaned,1954-11-05,"November 5, 1954 (aged 71 years)"
+14,P-1014,mismatch,email,cleaned,hedy.goldberg@example.com,hedy.goldberg@example.com (Verified)
+14,P-1014,mismatch,phone,cleaned,416-555-0107,(416) 555-0107
+14,P-1014,mismatch,address,mismatch,"479 Elm Dr, Calgary, AB T2P 2P7",469 Elm Drive Calgary AB T2P 2P7
+14,P-1014,mismatch,status,cleaned,active,Active
+15,P-1015,match,first_name,match,John,John
+15,P-1015,match,last_name,match,Turing,Turing
+15,P-1015,match,date_of_birth,cleaned,1989-07-13,"July 13, 1989 (aged 37 years)"
+15,P-1015,match,email,match,john.turing@example.com,john.turing@example.com
+15,P-1015,match,phone,match,416-555-0168,416-555-0168
+15,P-1015,match,address,cleaned,"168 King St, Montreal, QC H2X 2A3",168 King Street Montreal QC H2X 2A3
+15,P-1015,match,status,cleaned,active,Active
+16,P-1016,match,first_name,match,Shafi,Shafi
+16,P-1016,match,last_name,match,Allen,Allen
+16,P-1016,match,date_of_birth,cleaned,04/15/1952,"April 15, 1952 (aged 74 years)"
+16,P-1016,match,email,cleaned,shafi.allen@example.com,shafi.allen@example.com (Verified)
+16,P-1016,match,phone,cleaned,416-555-0160,+1 416 555 0160
+16,P-1016,match,address,cleaned,"74 Queen St, Halifax, NS B3H 5L6",74 Queen Street Halifax NS B3H 5L6
+16,P-1016,match,status,cleaned,active,Active
+17,P-1017,failed,first_name,unchecked,Tim,
+17,P-1017,failed,last_name,unchecked,Berners-Lee,
+17,P-1017,failed,date_of_birth,unchecked,1991-10-22,
+17,P-1017,failed,email,unchecked,TIM.BERNERSLEE@EXAMPLE.COM,
+17,P-1017,failed,phone,unchecked,416-555-0194,
+17,P-1017,failed,address,unchecked,"493 Birch Cres, Montreal, QC H2X 2X6",
+17,P-1017,failed,status,unchecked,active,
+18,P-1018,match,first_name,match,Joan,Joan
+18,P-1018,match,last_name,match,Keller,Keller
+18,P-1018,match,date_of_birth,cleaned,1964-06-26,"June 26, 1964 (aged 62 years)"
+18,P-1018,match,email,cleaned,joan.keller@example.com,joan.keller@example.com (Verified)
+18,P-1018,match,phone,match,416-555-0103,416-555-0103
+18,P-1018,match,address,cleaned,"530 Maple St, Ottawa, ON K1P 3W9",530 Maple Street Ottawa ON K1P 3W9
+18,P-1018,match,status,cleaned,pending review,Pending review
+19,P-1019,match,first_name,match,Niklaus,Niklaus
+19,P-1019,match,last_name,match,Sutherland,Sutherland
+19,P-1019,match,date_of_birth,cleaned,03/02/1958,"March 2, 1958 (aged 68 years)"
+19,P-1019,match,email,match,niklaus.sutherland@example.com,niklaus.sutherland@example.com
+19,P-1019,match,phone,cleaned,416-555-0168,+1 416 555 0168
+19,P-1019,match,address,cleaned,"714 Cedar Ave, Halifax, NS B3H 6Y4",714 Cedar Avenue Halifax NS B3H 6Y4
+19,P-1019,match,status,cleaned,pending review,Pending review
+20,P-1020,match,first_name,match,Sophie,Sophie
+20,P-1020,match,last_name,match,Hamilton,Hamilton
+20,P-1020,match,date_of_birth,cleaned,1970-01-04,"January 4, 1970 (aged 56 years)"
+20,P-1020,match,email,match,sophie.hamilton@example.com,sophie.hamilton@example.com
+20,P-1020,match,phone,cleaned,416-555-0163,(416) 555-0163
+20,P-1020,match,address,cleaned,"629 Queen St, Ottawa, ON K1P 4G9",629 Queen Street Ottawa ON K1P 4G9
+20,P-1020,match,status,cleaned,active,Active
+21,P-1021,mismatch,first_name,match,Bjarne,Bjarne
+21,P-1021,mismatch,last_name,match,Thompson,Thompson
+21,P-1021,mismatch,date_of_birth,cleaned,1975-01-25,"January 25, 1975 (aged 51 years)"
+21,P-1021,mismatch,email,mismatch,old.BJARNE.THOMPSON@EXAMPLE.COM,bjarne.thompson@example.com (Verified)
+21,P-1021,mismatch,phone,mismatch,416-555-0199,(416) 555-0146
+21,P-1021,mismatch,address,cleaned,"485 Cedar Ave, Unit 1519, Ottawa, ON K1P 6O6",485 Cedar Avenue Unit 1519 Ottawa ON K1P 6O6
+21,P-1021,mismatch,status,cleaned,active,Active
+22,P-1022,match,first_name,match,Annie,Annie
+22,P-1022,match,last_name,match,Wilson,Wilson
+22,P-1022,match,date_of_birth,cleaned,03/04/1992,"March 4, 1992 (aged 34 years)"
+22,P-1022,match,email,match,annie.wilson@example.com,annie.wilson@example.com
+22,P-1022,match,phone,cleaned,416-555-0182,(416) 555-0182
+22,P-1022,match,address,cleaned,"203 Harbour Rd, Unit 1089, Ottawa, ON K1P 1P6",203 Harbour Road Unit 1089 Ottawa ON K1P 1P6
+22,P-1022,match,status,cleaned,active,Active
+23,P-1023,mismatch,first_name,match,Guido,Guido
+23,P-1023,mismatch,last_name,match,Cerf,Cerf
+23,P-1023,mismatch,date_of_birth,cleaned,1984-11-09,"November 9, 1984 (aged 41 years)"
+23,P-1023,mismatch,email,match,guido.cerf@example.com,guido.cerf@example.com
+23,P-1023,mismatch,phone,missing,416-555-0159,
+23,P-1023,mismatch,address,cleaned,"803 Queen St, Calgary, AB T2P 6C7",803 Queen Street Calgary AB T2P 6C7
+23,P-1023,mismatch,status,cleaned,active,Active
+24,P-1024,match,first_name,match,Mary,Mary
+24,P-1024,match,last_name,match,Hopper,Hopper
+24,P-1024,match,date_of_birth,cleaned,1964-04-02,"April 2, 1964 (aged 62 years)"
+24,P-1024,match,email,match,mary.hopper@example.com,mary.hopper@example.com
+24,P-1024,match,phone,match,416-555-0178,416-555-0178
+24,P-1024,match,address,cleaned,"176 Lakeshore Blvd, Unit 410, Toronto, ON M5V 8Z3",176 Lakeshore Boulevard Unit 410 Toronto ON M5V 8Z3
+24,P-1024,match,status,cleaned,closed,Closed
+25,P-1025,match,first_name,match,Leslie,Leslie
+25,P-1025,match,last_name,match,Dijkstra,Dijkstra
+25,P-1025,match,date_of_birth,cleaned,06/09/1981,"June 9, 1981 (aged 45 years)"
+25,P-1025,match,email,cleaned,LESLIE.DIJKSTRA@EXAMPLE.COM,leslie.dijkstra@example.com
+25,P-1025,match,phone,cleaned,416-555-0155,(416) 555-0155
+25,P-1025,match,address,cleaned,"161 Lakeshore Blvd, Unit 130, Toronto, ON M5V 2Q3",161 Lakeshore Boulevard Unit 130 Toronto ON M5V 2Q3
+25,P-1025,match,status,cleaned,active,Active
+26,P-1026,match,first_name,match,Evelyn,Evelyn
+26,P-1026,match,last_name,match,Goldwasser,Goldwasser
+26,P-1026,match,date_of_birth,cleaned,1952-07-06,"July 6, 1952 (aged 74 years)"
+26,P-1026,match,email,cleaned,evelyn.goldwasser@example.com,evelyn.goldwasser@example.com (Verified)
+26,P-1026,match,phone,match,416-555-0153,416-555-0153
+26,P-1026,match,address,cleaned,"259 Queen St, Montreal, QC H2X 6I9",259 Queen Street Montreal QC H2X 6I9
+26,P-1026,match,status,cleaned,active,Active
+27,P-1027,mismatch,first_name,match,Vint,Vint
+27,P-1027,mismatch,last_name,match,van Rossum,van Rossum
+27,P-1027,mismatch,date_of_birth,mismatch,1981-09-29,"September 27, 1981 (aged 45 years)"
+27,P-1027,mismatch,email,cleaned,vint.vanrossum@example.com,vint.vanrossum@example.com (Verified)
+27,P-1027,mismatch,phone,cleaned,416-555-0168,(416) 555-0168
+27,P-1027,mismatch,address,cleaned,"921 Birch Cres, Unit 1295, Vancouver, BC V6B 7Q3",921 Birch Crescent Unit 1295 Vancouver BC V6B 7Q3
+27,P-1027,mismatch,status,cleaned,active,Active
+28,P-1028,match,first_name,match,Adele,Adele
+28,P-1028,match,last_name,match,Sammet,Sammet
+28,P-1028,match,date_of_birth,cleaned,06/27/1989,"June 27, 1989 (aged 37 years)"
+28,P-1028,match,email,cleaned,adele.sammet@example.com,adele.sammet@example.com (Verified)
+28,P-1028,match,phone,cleaned,416-555-0179,+1 416 555 0179
+28,P-1028,match,address,cleaned,"797 Lakeshore Blvd, Halifax, NS B3H 3E8",797 Lakeshore Boulevard Halifax NS B3H 3E8
+28,P-1028,match,status,cleaned,active,Active
+29,P-1029,match,first_name,match,Whitfield,Whitfield
+29,P-1029,match,last_name,match,Torvalds,Torvalds
+29,P-1029,match,date_of_birth,cleaned,1996-07-03,"July 3, 1996 (aged 30 years)"
+29,P-1029,match,email,cleaned,WHITFIELD.TORVALDS@EXAMPLE.COM,whitfield.torvalds@example.com (Verified)
+29,P-1029,match,phone,match,416-555-0105,416-555-0105
+29,P-1029,match,address,cleaned,"545 Birch Cres, Toronto, ON M5V 4G5",545 Birch Crescent Toronto ON M5V 4G5
+29,P-1029,match,status,cleaned,active,Active
+30,P-1030,match,first_name,match,Jean,Jean
+30,P-1030,match,last_name,match,Perlman,Perlman
+30,P-1030,match,date_of_birth,cleaned,1952-07-02,"July 2, 1952 (aged 74 years)"
+30,P-1030,match,email,cleaned,jean.perlman@example.com,jean.perlman@example.com (Verified)
+30,P-1030,match,phone,match,416-555-0125,416-555-0125
+30,P-1030,match,address,cleaned,"780 King St, Unit 767, Calgary, AB T2P 9T9",780 King Street Unit 767 Calgary AB T2P 9T9
+30,P-1030,match,status,cleaned,active,Active
+31,P-1031,mismatch,first_name,mismatch,Kathryn,Ivan
+31,P-1031,mismatch,last_name,match,Wirth,Wirth
+31,P-1031,mismatch,date_of_birth,cleaned,11/20/1992,"November 20, 1992 (aged 33 years)"
+31,P-1031,mismatch,email,cleaned,ivan.wirth@example.com,ivan.wirth@example.com (Verified)
+31,P-1031,mismatch,phone,cleaned,416-555-0117,+1 416 555 0117
+31,P-1031,mismatch,address,cleaned,"521 Queen St, Vancouver, BC V6B 9G8",521 Queen Street Vancouver BC V6B 9G8
+31,P-1031,mismatch,status,cleaned,active,Active
+32,P-1032,match,first_name,match,Lynn,Lynn
+32,P-1032,match,last_name,match,Boyd,Boyd
+32,P-1032,match,date_of_birth,cleaned,1978-05-08,"May 8, 1978 (aged 48 years)"
+32,P-1032,match,email,match,lynn.boyd@example.com,lynn.boyd@example.com
+32,P-1032,match,phone,match,416-555-0199,416-555-0199
+32,P-1032,match,address,cleaned,"76 Queen St, Calgary, AB T2P 5Z2",76 Queen Street Calgary AB T2P 5Z2
+32,P-1032,match,status,cleaned,active,Active
+33,P-1033,failed,first_name,unchecked,Ada,
+33,P-1033,failed,last_name,unchecked,Lovelace,
+33,P-1033,failed,date_of_birth,unchecked,1982-11-08,
+33,P-1033,failed,email,unchecked,ADA.LOVELACE@EXAMPLE.COM,
+33,P-1033,failed,phone,unchecked,416-555-0120,
+33,P-1033,failed,address,unchecked,"148 Cedar Ave, Ottawa, ON K1P 2M8",
+33,P-1033,failed,status,unchecked,active,
+34,P-1034,match,first_name,match,Grace,Grace
+34,P-1034,match,last_name,match,Liskov,Liskov
+34,P-1034,match,date_of_birth,cleaned,04/04/1996,"April 4, 1996 (aged 30 years)"
+34,P-1034,match,email,cleaned,grace.liskov@example.com,grace.liskov@example.com (Verified)
+34,P-1034,match,phone,cleaned,416-555-0102,+1 416 555 0102
+34,P-1034,match,address,cleaned,"415 Harbour Rd, Calgary, AB T2P 6C6",415 Harbour Road Calgary AB T2P 6C6
+34,P-1034,match,status,cleaned,active,Active
+35,P-1035,match,first_name,match,Alan,Alan
+35,P-1035,match,last_name,match,Backus,Backus
+35,P-1035,match,date_of_birth,cleaned,1951-08-16,"August 16, 1951 (aged 75 years)"
+35,P-1035,match,email,cleaned,alan.backus@example.com,alan.backus@example.com (Verified)
+35,P-1035,match,phone,cleaned,416-555-0129,+1 416 555 0129
+35,P-1035,match,address,cleaned,"395 Harbour Rd, Halifax, NS B3H 9C2",395 Harbour Road Halifax NS B3H 9C2
+35,P-1035,match,status,cleaned,active,Active
+36,P-1036,match,first_name,match,Katherine,Katherine
+36,P-1036,match,last_name,match,Easley,Easley
+36,P-1036,match,date_of_birth,cleaned,1953-07-21,"July 21, 1953 (aged 73 years)"
+36,P-1036,match,email,cleaned,katherine.easley@example.com,katherine.easley@example.com (Verified)
+36,P-1036,match,phone,match,416-555-0151,416-555-0151
+36,P-1036,match,address,cleaned,"929 Lakeshore Blvd, Montreal, QC H2X 7V5",929 Lakeshore Boulevard Montreal QC H2X 7V5
+36,P-1036,match,status,cleaned,active,Active
+37,P-1037,match,first_name,match,Linus,Linus
+37,P-1037,match,last_name,match,Diffie,Diffie
+37,P-1037,match,date_of_birth,cleaned,05/17/1994,"May 17, 1994 (aged 32 years)"
+37,P-1037,match,email,cleaned,LINUS.DIFFIE@EXAMPLE.COM,linus.diffie@example.com (Verified)
+37,P-1037,match,phone,cleaned,416-555-0134,+1 416 555 0134
+37,P-1037,match,address,cleaned,"719 Harbour Rd, Toronto, ON M5V 3N2",719 Harbour Road Toronto ON M5V 3N2
+37,P-1037,match,status,cleaned,active,Active
+38,P-1038,mismatch,first_name,match,Margaret,Margaret
+38,P-1038,mismatch,last_name,match,Johnson,Johnson
+38,P-1038,mismatch,date_of_birth,cleaned,1957-07-07,"July 7, 1957 (aged 69 years)"
+38,P-1038,mismatch,email,match,margaret.johnson@example.com,margaret.johnson@example.com
+38,P-1038,mismatch,phone,cleaned,416-555-0170,+1 416 555 0170
+38,P-1038,mismatch,address,mismatch,"624 Queen St, Unit 2, Toronto, ON M5V 8A6",624 Queen Street Toronto ON M5V 8A6
+38,P-1038,mismatch,status,cleaned,active,Active
+39,P-1039,match,first_name,match,Dennis,Dennis
+39,P-1039,match,last_name,match,Knuth,Knuth
+39,P-1039,match,date_of_birth,cleaned,1961-08-05,"August 5, 1961 (aged 65 years)"
+39,P-1039,match,email,cleaned,dennis.knuth@example.com,dennis.knuth@example.com (Verified)
+39,P-1039,match,phone,cleaned,416-555-0139,(416) 555-0139
+39,P-1039,match,address,cleaned,"46 Queen St, Toronto, ON M5V 1F4",46 Queen Street Toronto ON M5V 1F4
+39,P-1039,match,status,cleaned,active,Active
+40,P-1040,no_result,first_name,unchecked,,Barbara
+40,P-1040,no_result,last_name,unchecked,,Clarke
+40,P-1040,no_result,date_of_birth,unchecked,,"January 6, 1976 (aged 50 years)"
+40,P-1040,no_result,email,unchecked,,barbara.clarke@example.com (Verified)
+40,P-1040,no_result,phone,unchecked,,(416) 555-0102
+40,P-1040,no_result,address,unchecked,,458 Lakeshore Boulevard Montreal QC H2X 5B1
+40,P-1040,no_result,status,unchecked,,Pending review
+41,P-1041,match,first_name,match,Edsger,Edsger
+41,P-1041,match,last_name,match,Lamport,Lamport
+41,P-1041,match,date_of_birth,cleaned,1996-02-19,"February 19, 1996 (aged 30 years)"
+41,P-1041,match,email,cleaned,EDSGER.LAMPORT@EXAMPLE.COM,edsger.lamport@example.com
+41,P-1041,match,phone,cleaned,416-555-0169,+1 416 555 0169
+41,P-1041,match,address,cleaned,"488 Queen St, Unit 318, Calgary, AB T2P 7V8",488 Queen Street Unit 318 Calgary AB T2P 7V8
+41,P-1041,match,status,cleaned,active,Active
+42,P-1042,match,first_name,match,Frances,Frances
+42,P-1042,match,last_name,match,Conway,Conway
+42,P-1042,match,date_of_birth,cleaned,1969-04-22,"April 22, 1969 (aged 57 years)"
+42,P-1042,match,email,cleaned,frances.conway@example.com,frances.conway@example.com (Verified)
+42,P-1042,match,phone,match,416-555-0106,416-555-0106
+42,P-1042,match,address,cleaned,"237 Harbour Rd, Unit 1548, Ottawa, ON K1P 3M6",237 Harbour Road Unit 1548 Ottawa ON K1P 3M6
+42,P-1042,match,status,cleaned,active,Active
+43,P-1043,match,first_name,match,Donald,Donald
+43,P-1043,match,last_name,match,Ritchie,Ritchie
+43,P-1043,match,date_of_birth,cleaned,12/06/1972,"December 6, 1972 (aged 53 years)"
+43,P-1043,match,email,cleaned,donald.ritchie@example.com,donald.ritchie@example.com (Verified)
+43,P-1043,match,phone,cleaned,416-555-0176,(416) 555-0176
+43,P-1043,match,address,cleaned,"443 Lakeshore Blvd, Unit 274, Toronto, ON M5V 7Q5",443 Lakeshore Boulevard Unit 274 Toronto ON M5V 7Q5
+43,P-1043,match,status,cleaned,active,Active
+44,P-1044,mismatch,first_name,match,Radia,Radia
+44,P-1044,mismatch,last_name,match,Lamarr,Lamarr
+44,P-1044,mismatch,date_of_birth,cleaned,1991-03-22,"March 22, 1991 (aged 35 years)"
+44,P-1044,mismatch,email,cleaned,radia.lamarr@example.com,radia.lamarr@example.com (Verified)
+44,P-1044,mismatch,phone,mismatch,416-555-0100,+1 416 555 0170
+44,P-1044,mismatch,address,cleaned,"191 Lakeshore Blvd, Montreal, QC H2X 5L6",191 Lakeshore Boulevard Montreal QC H2X 5L6
+44,P-1044,mismatch,status,cleaned,active,Active
+45,P-1045,match,first_name,match,Ken,Ken
+45,P-1045,match,last_name,match,Stroustrup,Stroustrup
+45,P-1045,match,date_of_birth,cleaned,1969-07-19,"July 19, 1969 (aged 57 years)"
+45,P-1045,match,email,cleaned,KEN.STROUSTRUP@EXAMPLE.COM,ken.stroustrup@example.com (Verified)
+45,P-1045,match,phone,cleaned,416-555-0164,(416) 555-0164
+45,P-1045,match,address,cleaned,"367 Lakeshore Blvd, Toronto, ON M5V 2P5",367 Lakeshore Boulevard Toronto ON M5V 2P5
+45,P-1045,match,status,cleaned,active,Active
+46,P-1046,match,first_name,match,Hedy,Hedy
+46,P-1046,match,last_name,match,Goldberg,Goldberg
+46,P-1046,match,date_of_birth,cleaned,02/25/1958,"February 25, 1958 (aged 68 years)"
+46,P-1046,match,email,cleaned,hedy.goldberg@example.com,hedy.goldberg@example.com (Verified)
+46,P-1046,match,phone,cleaned,416-555-0138,(416) 555-0138
+46,P-1046,match,address,cleaned,"272 King St, Unit 919, Ottawa, ON K1P 1M1",272 King Street Unit 919 Ottawa ON K1P 1M1
+46,P-1046,match,status,cleaned,active,Active
+47,P-1047,match,first_name,match,John,John
+47,P-1047,match,last_name,match,Turing,Turing
+47,P-1047,match,date_of_birth,cleaned,1997-06-23,"June 23, 1997 (aged 29 years)"
+47,P-1047,match,email,cleaned,john.turing@example.com,john.turing@example.com (Verified)
+47,P-1047,match,phone,match,416-555-0192,416-555-0192
+47,P-1047,match,address,cleaned,"875 Lakeshore Blvd, Unit 1567, Vancouver, BC V6B 7Y6",875 Lakeshore Boulevard Unit 1567 Vancouver BC V6B 7Y6
+47,P-1047,match,status,cleaned,active,Active
+48,P-1048,match,first_name,match,Shafi,Shafi
+48,P-1048,match,last_name,match,Allen,Allen
+48,P-1048,match,date_of_birth,cleaned,1962-12-27,"December 27, 1962 (aged 63 years)"
+48,P-1048,match,email,match,shafi.allen@example.com,shafi.allen@example.com
+48,P-1048,match,phone,match,416-555-0172,416-555-0172
+48,P-1048,match,address,cleaned,"46 Elm Dr, Unit 1536, Vancouver, BC V6B 3Q9",46 Elm Drive Unit 1536 Vancouver BC V6B 3Q9
+48,P-1048,match,status,cleaned,active,Active

@@ -1,0 +1,21 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f5f7; color: #1d2433; }
+header { background: #23395b; color: #fff; padding: 0 24px; display: flex; align-items: center; gap: 28px; height: 52px; }
+header strong { font-size: 15px; }
+header nav a { color: #c9d6ea; text-decoration: none; margin-right: 18px; }
+header nav a[aria-current] { color: #fff; }
+main { max-width: 860px; margin: 28px auto; padding: 0 20px; }
+.card { background: #fff; border: 1px solid #dde1e8; border-radius: 6px; padding: 22px 26px; }
+h1 { font-size: 21px; margin: 0 0 4px; }
+.muted { color: #69738a; margin: 0 0 18px; }
+.props { display: grid; grid-template-columns: 180px 1fr; margin: 0; border-top: 1px solid #eceef2; }
+.props dt, .props dd { margin: 0; padding: 10px 0; border-bottom: 1px solid #eceef2; }
+.props dt { color: #69738a; }
+.props .copy { cursor: copy; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 10px; background: #e7eefb; color: #23395b; font-size: 12.5px; }
+.login { max-width: 380px; margin: 90px auto; }
+.login label { display: block; margin: 14px 0 6px; }
+.login input { width: 100%; padding: 8px 10px; border: 1px solid #c4cad6; border-radius: 4px; font: inherit; }
+.login button { margin-top: 16px; padding: 8px 16px; border: 0; border-radius: 4px; background: #23395b; color: #fff; font: inherit; }
+table { width: 100%; border-collapse: collapse; }
+td, th { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eceef2; }

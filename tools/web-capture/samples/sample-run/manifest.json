@@ -1,98 +1,3980 @@
 {
-  "run_id": "20261127-082135",
+  "run_id": "20261129-200046",
   "config": "./capture.yaml",
-  "base_url": "https://portal.example.com/",
-  "started": "2026-11-27T08:21:35",
+  "base_url": "http://localhost:8000/",
+  "started": "2026-11-29T20:00:46",
   "rows": [
     {
       "row": 1,
-      "label": "C-1",
+      "label": "P-1001",
       "status": "passed",
       "error": "",
       "screenshots": [
         {
-          "name": "customer-list",
-          "file": "01_customer-list.png",
-          "url": "https://portal.example.com/customers",
-          "title": "Portal"
-        },
-        {
-          "name": "search-results",
-          "file": "02_search-results.png",
-          "url": "https://portal.example.com/customers?q=Ada+Lovelace",
-          "title": "Portal"
-        },
-        {
-          "name": "customer-detail",
-          "file": "03_customer-detail.png",
-          "url": "https://portal.example.com/customers/C-1",
-          "title": "Portal"
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1001",
+          "title": "Ada Lovelace - Demo People Portal"
         }
       ],
       "extracted": {
-        "status": "Active"
-      }
+        "first_name": "Ada",
+        "last_name": "Lovelace",
+        "date_of_birth": "January 20, 1979 (aged 47 years)",
+        "email": "ada.lovelace@example.com (Verified)",
+        "phone": "416-555-0146",
+        "address": "972 Lakeshore Boulevard Calgary AB T2P 2R2",
+        "status": "Closed"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Ada",
+          "captured": "Ada",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Lovelace",
+          "captured": "Lovelace",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "01/20/1979",
+          "captured": "January 20, 1979 (aged 47 years)",
+          "expected_as": "1979-01-20",
+          "captured_as": "1979-01-20"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "ADA.LOVELACE@EXAMPLE.COM",
+          "captured": "ada.lovelace@example.com (Verified)",
+          "expected_as": "ada.lovelace@example.com",
+          "captured_as": "ada.lovelace@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0146",
+          "captured": "416-555-0146",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "972 Lakeshore Blvd, Calgary, AB T2P 2R2",
+          "captured": "972 Lakeshore Boulevard Calgary AB T2P 2R2",
+          "expected_as": "972 lakeshore blvd calgary ab t2p 2r2",
+          "captured_as": "972 lakeshore blvd calgary ab t2p 2r2"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "closed",
+          "captured": "Closed",
+          "expected_as": "closed",
+          "captured_as": "closed"
+        }
+      ]
     },
     {
       "row": 2,
-      "label": "C-2",
+      "label": "P-1002",
       "status": "passed",
       "error": "",
       "screenshots": [
         {
-          "name": "customer-list",
-          "file": "01_customer-list.png",
-          "url": "https://portal.example.com/customers",
-          "title": "Portal"
-        },
-        {
-          "name": "search-results",
-          "file": "02_search-results.png",
-          "url": "https://portal.example.com/customers?q=Grace+Hopper",
-          "title": "Portal"
-        },
-        {
-          "name": "customer-detail",
-          "file": "03_customer-detail.png",
-          "url": "https://portal.example.com/customers/C-2",
-          "title": "Portal"
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1002",
+          "title": "Grace Liskov - Demo People Portal"
         }
       ],
       "extracted": {
-        "status": "Suspended"
-      }
+        "first_name": "Grace",
+        "last_name": "Liskov",
+        "date_of_birth": "April 6, 1969 (aged 57 years)",
+        "email": "grace.liskov@example.com",
+        "phone": "(416) 555-0154",
+        "address": "40 King Street Calgary AB T2P 4C9",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Grace",
+          "captured": "Grace",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Liskov",
+          "captured": "Liskov",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1969-04-06",
+          "captured": "April 6, 1969 (aged 57 years)",
+          "expected_as": "1969-04-06",
+          "captured_as": "1969-04-06"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "grace.liskov@example.com",
+          "captured": "grace.liskov@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0154",
+          "captured": "(416) 555-0154",
+          "expected_as": "4165550154",
+          "captured_as": "4165550154"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "40 King St, Calgary, AB T2P 4C9",
+          "captured": "40 King Street Calgary AB T2P 4C9",
+          "expected_as": "40 king st calgary ab t2p 4c9",
+          "captured_as": "40 king st calgary ab t2p 4c9"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
     },
     {
       "row": 3,
-      "label": "C-3",
+      "label": "P-1003",
       "status": "passed",
       "error": "",
       "screenshots": [
         {
-          "name": "customer-list",
-          "file": "01_customer-list.png",
-          "url": "https://portal.example.com/customers",
-          "title": "Portal"
-        },
-        {
-          "name": "search-results",
-          "file": "02_search-results.png",
-          "url": "https://portal.example.com/customers?q=Alan+Turing",
-          "title": "Portal"
-        },
-        {
-          "name": "customer-detail",
-          "file": "03_customer-detail.png",
-          "url": "https://portal.example.com/customers/C-3",
-          "title": "Portal"
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1003",
+          "title": "Alan Backus - Demo People Portal"
         }
       ],
       "extracted": {
+        "first_name": "Alan",
+        "last_name": "Backus",
+        "date_of_birth": "January 11, 1970 (aged 56 years)",
+        "email": "alan.backus@example.com (Verified)",
+        "phone": "(416) 555-0171",
+        "address": "647 Maple Street Halifax NS B3H 1H1",
         "status": "Active"
-      }
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Alan",
+          "captured": "Alan",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Backus",
+          "captured": "Backus",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1970-01-11",
+          "captured": "January 11, 1970 (aged 56 years)",
+          "expected_as": "1970-01-11",
+          "captured_as": "1970-01-11"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "alan.backus@example.com",
+          "captured": "alan.backus@example.com (Verified)",
+          "expected_as": "alan.backus@example.com",
+          "captured_as": "alan.backus@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0171",
+          "captured": "(416) 555-0171",
+          "expected_as": "4165550171",
+          "captured_as": "4165550171"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "647 Maple St, Halifax, NS B3H 1H1",
+          "captured": "647 Maple Street Halifax NS B3H 1H1",
+          "expected_as": "647 maple st halifax ns b3h 1h1",
+          "captured_as": "647 maple st halifax ns b3h 1h1"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 4,
+      "label": "P-1004",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1004",
+          "title": "Katherine Easley - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Katherine",
+        "last_name": "Easley",
+        "date_of_birth": "July 5, 1998 (aged 28 years)",
+        "email": "katherine.easley@example.com (Verified)",
+        "phone": "(416) 555-0147",
+        "address": "122 Cedar Avenue Unit 1772 Halifax NS B3H 3D4",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Katherine",
+          "captured": "Katherine",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Easley",
+          "captured": "Easley",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "07/05/1998",
+          "captured": "July 5, 1998 (aged 28 years)",
+          "expected_as": "1998-07-05",
+          "captured_as": "1998-07-05"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "katherine.easley@example.com",
+          "captured": "katherine.easley@example.com (Verified)",
+          "expected_as": "katherine.easley@example.com",
+          "captured_as": "katherine.easley@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0147",
+          "captured": "(416) 555-0147",
+          "expected_as": "4165550147",
+          "captured_as": "4165550147"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "122 Cedar Ave, Unit 1772, Halifax, NS B3H 3D4",
+          "captured": "122 Cedar Avenue Unit 1772 Halifax NS B3H 3D4",
+          "expected_as": "122 cedar ave unit 1772 halifax ns b3h 3d4",
+          "captured_as": "122 cedar ave unit 1772 halifax ns b3h 3d4"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 5,
+      "label": "P-1005",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1005",
+          "title": "Linus Diffie - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Linus",
+        "last_name": "Diffie",
+        "date_of_birth": "May 8, 1955 (aged 71 years)",
+        "email": "linus.diffie@example.com",
+        "phone": "+1 416 555 0159",
+        "address": "635 Queen Street Unit 1494 Calgary AB T2P 7Y6",
+        "status": "Closed"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Linus",
+          "captured": "Linus",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Diffie",
+          "captured": "Diffie",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1955-05-08",
+          "captured": "May 8, 1955 (aged 71 years)",
+          "expected_as": "1955-05-08",
+          "captured_as": "1955-05-08"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "LINUS.DIFFIE@EXAMPLE.COM",
+          "captured": "linus.diffie@example.com",
+          "expected_as": "linus.diffie@example.com",
+          "captured_as": "linus.diffie@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0159",
+          "captured": "+1 416 555 0159",
+          "expected_as": "4165550159",
+          "captured_as": "4165550159"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "635 Queen St, Unit 1494, Calgary, AB T2P 7Y6",
+          "captured": "635 Queen Street Unit 1494 Calgary AB T2P 7Y6",
+          "expected_as": "635 queen st unit 1494 calgary ab t2p 7y6",
+          "captured_as": "635 queen st unit 1494 calgary ab t2p 7y6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "closed",
+          "captured": "Closed",
+          "expected_as": "closed",
+          "captured_as": "closed"
+        }
+      ]
+    },
+    {
+      "row": 6,
+      "label": "P-1006",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1006",
+          "title": "Margaret Johnson - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Margaret",
+        "last_name": "Johnson",
+        "date_of_birth": "November 22, 1976 (aged 49 years)",
+        "email": "margaret.johnson@example.com",
+        "phone": "416-555-0167",
+        "address": "256 Lakeshore Boulevard Vancouver BC V6B 2S5",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Margaret",
+          "captured": "Margaret",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Johnson",
+          "captured": "Johnson",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1976-11-22",
+          "captured": "November 22, 1976 (aged 49 years)",
+          "expected_as": "1976-11-22",
+          "captured_as": "1976-11-22"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "margaret.johnson@example.com",
+          "captured": "margaret.johnson@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0167",
+          "captured": "416-555-0167",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "256 Lakeshore Blvd, Vancouver, BC V6B 2S5",
+          "captured": "256 Lakeshore Boulevard Vancouver BC V6B 2S5",
+          "expected_as": "256 lakeshore blvd vancouver bc v6b 2s5",
+          "captured_as": "256 lakeshore blvd vancouver bc v6b 2s5"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 7,
+      "label": "P-1007",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1007",
+          "title": "Dennis Knuth - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Dennis",
+        "last_name": "Knuth",
+        "date_of_birth": "April 8, 1990 (aged 36 years)",
+        "email": "dennis.knuth@example.com (Verified)",
+        "phone": "416-555-0119",
+        "address": "296 King Street Toronto ON M5V 3Y6",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Dennis",
+          "captured": "Dennis",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Knuth",
+          "captured": "Knuth",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "04/08/1990",
+          "captured": "April 8, 1990 (aged 36 years)",
+          "expected_as": "1990-04-08",
+          "captured_as": "1990-04-08"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "dennis.knuth@example.com",
+          "captured": "dennis.knuth@example.com (Verified)",
+          "expected_as": "dennis.knuth@example.com",
+          "captured_as": "dennis.knuth@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0119",
+          "captured": "416-555-0119",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "296 King St, Toronto, ON M5V 3Y6",
+          "captured": "296 King Street Toronto ON M5V 3Y6",
+          "expected_as": "296 king st toronto on m5v 3y6",
+          "captured_as": "296 king st toronto on m5v 3y6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 8,
+      "label": "P-1008",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1008",
+          "title": "Barbara Clarke - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Barbara",
+        "last_name": "Clarke",
+        "date_of_birth": "December 18, 1956 (aged 69 years)",
+        "email": "barbara.clarke@example.com",
+        "phone": "+1 416 555 0108",
+        "address": "784 Harbour Road Montreal QC H2X 8S8",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Barbara",
+          "captured": "Barbara",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Clarke",
+          "captured": "Clarke",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1956-12-18",
+          "captured": "December 18, 1956 (aged 69 years)",
+          "expected_as": "1956-12-18",
+          "captured_as": "1956-12-18"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "barbara.clarke@example.com",
+          "captured": "barbara.clarke@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0108",
+          "captured": "+1 416 555 0108",
+          "expected_as": "4165550108",
+          "captured_as": "4165550108"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "784 Harbour Rd, Montreal, QC H2X 8S8",
+          "captured": "784 Harbour Road Montreal QC H2X 8S8",
+          "expected_as": "784 harbour rd montreal qc h2x 8s8",
+          "captured_as": "784 harbour rd montreal qc h2x 8s8"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 9,
+      "label": "P-1009",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1009",
+          "title": "Edsger Lamport - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Edsger",
+        "last_name": "Lamport",
+        "date_of_birth": "October 31, 1955 (aged 71 years)",
+        "email": "edsger.lamport@example.com (Verified)",
+        "phone": "+1 416 555 0185",
+        "address": "64 Cedar Avenue Unit 1284 Vancouver BC V6B 8J7",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Edsger",
+          "captured": "Edsger",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Lamport",
+          "captured": "Lamport",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1955-10-31",
+          "captured": "October 31, 1955 (aged 71 years)",
+          "expected_as": "1955-10-31",
+          "captured_as": "1955-10-31"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "EDSGER.LAMPORT@EXAMPLE.COM",
+          "captured": "edsger.lamport@example.com (Verified)",
+          "expected_as": "edsger.lamport@example.com",
+          "captured_as": "edsger.lamport@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0185",
+          "captured": "+1 416 555 0185",
+          "expected_as": "4165550185",
+          "captured_as": "4165550185"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "64 Cedar Ave, Unit 1284, Vancouver, BC V6B 8J7",
+          "captured": "64 Cedar Avenue Unit 1284 Vancouver BC V6B 8J7",
+          "expected_as": "64 cedar ave unit 1284 vancouver bc v6b 8j7",
+          "captured_as": "64 cedar ave unit 1284 vancouver bc v6b 8j7"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 10,
+      "label": "P-1010",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1010",
+          "title": "Frances Conway - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Frances",
+        "last_name": "Conway",
+        "date_of_birth": "November 21, 1981 (aged 44 years)",
+        "email": "frances.conway@example.com",
+        "phone": "+1 416 555 0150",
+        "address": "174 King Street Calgary AB T2P 5E4",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Frances",
+          "captured": "Frances",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Conway",
+          "captured": "Conway",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "11/21/1981",
+          "captured": "November 21, 1981 (aged 44 years)",
+          "expected_as": "1981-11-21",
+          "captured_as": "1981-11-21"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "frances.conway@example.com",
+          "captured": "frances.conway@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0150",
+          "captured": "+1 416 555 0150",
+          "expected_as": "4165550150",
+          "captured_as": "4165550150"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "174 King St, Calgary, AB T2P 5E4",
+          "captured": "174 King Street Calgary AB T2P 5E4",
+          "expected_as": "174 king st calgary ab t2p 5e4",
+          "captured_as": "174 king st calgary ab t2p 5e4"
+        },
+        {
+          "field": "status",
+          "result": "mismatch",
+          "expected": "closed",
+          "captured": "Active",
+          "expected_as": "closed",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 11,
+      "label": "P-1011",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1011",
+          "title": "Donald Ritchie - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Donald",
+        "last_name": "Ritchie",
+        "date_of_birth": "March 25, 1957 (aged 69 years)",
+        "email": "donald.ritchie@example.com",
+        "phone": "416-555-0135",
+        "address": "172 Birch Crescent Calgary AB T2P 3N9",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Donald",
+          "captured": "Donald",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Ritchie",
+          "captured": "Ritchie",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1957-03-25",
+          "captured": "March 25, 1957 (aged 69 years)",
+          "expected_as": "1957-03-25",
+          "captured_as": "1957-03-25"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "donald.ritchie@example.com",
+          "captured": "donald.ritchie@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0135",
+          "captured": "416-555-0135",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "172 Birch Cres, Calgary, AB T2P 3N9",
+          "captured": "172 Birch Crescent Calgary AB T2P 3N9",
+          "expected_as": "172 birch cres calgary ab t2p 3n9",
+          "captured_as": "172 birch cres calgary ab t2p 3n9"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 12,
+      "label": "P-1012",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1012",
+          "title": "Radia Lamarr - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Radia",
+        "last_name": "Lamarr",
+        "date_of_birth": "February 18, 1984 (aged 42 years)",
+        "email": "radia.lamarr@example.com",
+        "phone": "(416) 555-0101",
+        "address": "238 Lakeshore Boulevard Toronto ON M5V 4V4",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Radia",
+          "captured": "Radia",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Lamarr",
+          "captured": "Lamarr",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1984-02-18",
+          "captured": "February 18, 1984 (aged 42 years)",
+          "expected_as": "1984-02-18",
+          "captured_as": "1984-02-18"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "radia.lamarr@example.com",
+          "captured": "radia.lamarr@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0101",
+          "captured": "(416) 555-0101",
+          "expected_as": "4165550101",
+          "captured_as": "4165550101"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "238 Lakeshore Blvd, Toronto, ON M5V 4V4",
+          "captured": "238 Lakeshore Boulevard Toronto ON M5V 4V4",
+          "expected_as": "238 lakeshore blvd toronto on m5v 4v4",
+          "captured_as": "238 lakeshore blvd toronto on m5v 4v4"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 13,
+      "label": "P-1013",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1013",
+          "title": "Ken Stroustrup - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Ken",
+        "last_name": "Stroustrup",
+        "date_of_birth": "July 28, 1973 (aged 53 years)",
+        "email": "ken.stroustrup@example.com",
+        "phone": "416-555-0116",
+        "address": "290 Maple Street Unit 959 Ottawa ON K1P 6T6",
+        "status": "Pending review"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Ken",
+          "captured": "Ken",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Stroustrup",
+          "captured": "Stroustrup",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "07/28/1973",
+          "captured": "July 28, 1973 (aged 53 years)",
+          "expected_as": "1973-07-28",
+          "captured_as": "1973-07-28"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "KEN.STROUSTRUP@EXAMPLE.COM",
+          "captured": "ken.stroustrup@example.com",
+          "expected_as": "ken.stroustrup@example.com",
+          "captured_as": "ken.stroustrup@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0116",
+          "captured": "416-555-0116",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "290 Maple St, Unit 959, Ottawa, ON K1P 6T6",
+          "captured": "290 Maple Street Unit 959 Ottawa ON K1P 6T6",
+          "expected_as": "290 maple st unit 959 ottawa on k1p 6t6",
+          "captured_as": "290 maple st unit 959 ottawa on k1p 6t6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "pending review",
+          "captured": "Pending review",
+          "expected_as": "pending review",
+          "captured_as": "pending review"
+        }
+      ]
+    },
+    {
+      "row": 14,
+      "label": "P-1014",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1014",
+          "title": "Hedy Goldberg - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Hedy",
+        "last_name": "Goldberg",
+        "date_of_birth": "November 5, 1954 (aged 71 years)",
+        "email": "hedy.goldberg@example.com (Verified)",
+        "phone": "(416) 555-0107",
+        "address": "469 Elm Drive Calgary AB T2P 2P7",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Hedy",
+          "captured": "Hedy",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Goldberg",
+          "captured": "Goldberg",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1954-11-05",
+          "captured": "November 5, 1954 (aged 71 years)",
+          "expected_as": "1954-11-05",
+          "captured_as": "1954-11-05"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "hedy.goldberg@example.com",
+          "captured": "hedy.goldberg@example.com (Verified)",
+          "expected_as": "hedy.goldberg@example.com",
+          "captured_as": "hedy.goldberg@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0107",
+          "captured": "(416) 555-0107",
+          "expected_as": "4165550107",
+          "captured_as": "4165550107"
+        },
+        {
+          "field": "address",
+          "result": "mismatch",
+          "expected": "479 Elm Dr, Calgary, AB T2P 2P7",
+          "captured": "469 Elm Drive Calgary AB T2P 2P7",
+          "expected_as": "479 elm dr calgary ab t2p 2p7",
+          "captured_as": "469 elm dr calgary ab t2p 2p7"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 15,
+      "label": "P-1015",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1015",
+          "title": "John Turing - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "John",
+        "last_name": "Turing",
+        "date_of_birth": "July 13, 1989 (aged 37 years)",
+        "email": "john.turing@example.com",
+        "phone": "416-555-0168",
+        "address": "168 King Street Montreal QC H2X 2A3",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "John",
+          "captured": "John",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Turing",
+          "captured": "Turing",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1989-07-13",
+          "captured": "July 13, 1989 (aged 37 years)",
+          "expected_as": "1989-07-13",
+          "captured_as": "1989-07-13"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "john.turing@example.com",
+          "captured": "john.turing@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0168",
+          "captured": "416-555-0168",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "168 King St, Montreal, QC H2X 2A3",
+          "captured": "168 King Street Montreal QC H2X 2A3",
+          "expected_as": "168 king st montreal qc h2x 2a3",
+          "captured_as": "168 king st montreal qc h2x 2a3"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 16,
+      "label": "P-1016",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1016",
+          "title": "Shafi Allen - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Shafi",
+        "last_name": "Allen",
+        "date_of_birth": "April 15, 1952 (aged 74 years)",
+        "email": "shafi.allen@example.com (Verified)",
+        "phone": "+1 416 555 0160",
+        "address": "74 Queen Street Halifax NS B3H 5L6",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Shafi",
+          "captured": "Shafi",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Allen",
+          "captured": "Allen",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "04/15/1952",
+          "captured": "April 15, 1952 (aged 74 years)",
+          "expected_as": "1952-04-15",
+          "captured_as": "1952-04-15"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "shafi.allen@example.com",
+          "captured": "shafi.allen@example.com (Verified)",
+          "expected_as": "shafi.allen@example.com",
+          "captured_as": "shafi.allen@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0160",
+          "captured": "+1 416 555 0160",
+          "expected_as": "4165550160",
+          "captured_as": "4165550160"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "74 Queen St, Halifax, NS B3H 5L6",
+          "captured": "74 Queen Street Halifax NS B3H 5L6",
+          "expected_as": "74 queen st halifax ns b3h 5l6",
+          "captured_as": "74 queen st halifax ns b3h 5l6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 17,
+      "label": "P-1017",
+      "status": "failed",
+      "error": "step 2 wait_for #profile failed: Locator.wait_for: Timeout 10000ms exceeded.",
+      "screenshots": [
+        {
+          "name": "FAIL",
+          "file": "01_FAIL.png",
+          "url": "http://localhost:8000/profile.html?id=P-1017",
+          "title": "Not found - Demo People Portal"
+        }
+      ],
+      "extracted": {},
+      "outcome": "failed",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "unchecked",
+          "expected": "Tim",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "unchecked",
+          "expected": "Berners-Lee",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "unchecked",
+          "expected": "1991-10-22",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "email",
+          "result": "unchecked",
+          "expected": "TIM.BERNERSLEE@EXAMPLE.COM",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "unchecked",
+          "expected": "416-555-0194",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "unchecked",
+          "expected": "493 Birch Cres, Montreal, QC H2X 2X6",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "status",
+          "result": "unchecked",
+          "expected": "active",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        }
+      ]
+    },
+    {
+      "row": 18,
+      "label": "P-1018",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1018",
+          "title": "Joan Keller - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Joan",
+        "last_name": "Keller",
+        "date_of_birth": "June 26, 1964 (aged 62 years)",
+        "email": "joan.keller@example.com (Verified)",
+        "phone": "416-555-0103",
+        "address": "530 Maple Street Ottawa ON K1P 3W9",
+        "status": "Pending review"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Joan",
+          "captured": "Joan",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Keller",
+          "captured": "Keller",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1964-06-26",
+          "captured": "June 26, 1964 (aged 62 years)",
+          "expected_as": "1964-06-26",
+          "captured_as": "1964-06-26"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "joan.keller@example.com",
+          "captured": "joan.keller@example.com (Verified)",
+          "expected_as": "joan.keller@example.com",
+          "captured_as": "joan.keller@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0103",
+          "captured": "416-555-0103",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "530 Maple St, Ottawa, ON K1P 3W9",
+          "captured": "530 Maple Street Ottawa ON K1P 3W9",
+          "expected_as": "530 maple st ottawa on k1p 3w9",
+          "captured_as": "530 maple st ottawa on k1p 3w9"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "pending review",
+          "captured": "Pending review",
+          "expected_as": "pending review",
+          "captured_as": "pending review"
+        }
+      ]
+    },
+    {
+      "row": 19,
+      "label": "P-1019",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1019",
+          "title": "Niklaus Sutherland - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Niklaus",
+        "last_name": "Sutherland",
+        "date_of_birth": "March 2, 1958 (aged 68 years)",
+        "email": "niklaus.sutherland@example.com",
+        "phone": "+1 416 555 0168",
+        "address": "714 Cedar Avenue Halifax NS B3H 6Y4",
+        "status": "Pending review"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Niklaus",
+          "captured": "Niklaus",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Sutherland",
+          "captured": "Sutherland",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "03/02/1958",
+          "captured": "March 2, 1958 (aged 68 years)",
+          "expected_as": "1958-03-02",
+          "captured_as": "1958-03-02"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "niklaus.sutherland@example.com",
+          "captured": "niklaus.sutherland@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0168",
+          "captured": "+1 416 555 0168",
+          "expected_as": "4165550168",
+          "captured_as": "4165550168"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "714 Cedar Ave, Halifax, NS B3H 6Y4",
+          "captured": "714 Cedar Avenue Halifax NS B3H 6Y4",
+          "expected_as": "714 cedar ave halifax ns b3h 6y4",
+          "captured_as": "714 cedar ave halifax ns b3h 6y4"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "pending review",
+          "captured": "Pending review",
+          "expected_as": "pending review",
+          "captured_as": "pending review"
+        }
+      ]
+    },
+    {
+      "row": 20,
+      "label": "P-1020",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1020",
+          "title": "Sophie Hamilton - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Sophie",
+        "last_name": "Hamilton",
+        "date_of_birth": "January 4, 1970 (aged 56 years)",
+        "email": "sophie.hamilton@example.com",
+        "phone": "(416) 555-0163",
+        "address": "629 Queen Street Ottawa ON K1P 4G9",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Sophie",
+          "captured": "Sophie",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Hamilton",
+          "captured": "Hamilton",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1970-01-04",
+          "captured": "January 4, 1970 (aged 56 years)",
+          "expected_as": "1970-01-04",
+          "captured_as": "1970-01-04"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "sophie.hamilton@example.com",
+          "captured": "sophie.hamilton@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0163",
+          "captured": "(416) 555-0163",
+          "expected_as": "4165550163",
+          "captured_as": "4165550163"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "629 Queen St, Ottawa, ON K1P 4G9",
+          "captured": "629 Queen Street Ottawa ON K1P 4G9",
+          "expected_as": "629 queen st ottawa on k1p 4g9",
+          "captured_as": "629 queen st ottawa on k1p 4g9"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 21,
+      "label": "P-1021",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1021",
+          "title": "Bjarne Thompson - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Bjarne",
+        "last_name": "Thompson",
+        "date_of_birth": "January 25, 1975 (aged 51 years)",
+        "email": "bjarne.thompson@example.com (Verified)",
+        "phone": "(416) 555-0146",
+        "address": "485 Cedar Avenue Unit 1519 Ottawa ON K1P 6O6",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Bjarne",
+          "captured": "Bjarne",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Thompson",
+          "captured": "Thompson",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1975-01-25",
+          "captured": "January 25, 1975 (aged 51 years)",
+          "expected_as": "1975-01-25",
+          "captured_as": "1975-01-25"
+        },
+        {
+          "field": "email",
+          "result": "mismatch",
+          "expected": "old.BJARNE.THOMPSON@EXAMPLE.COM",
+          "captured": "bjarne.thompson@example.com (Verified)",
+          "expected_as": "old.bjarne.thompson@example.com",
+          "captured_as": "bjarne.thompson@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "mismatch",
+          "expected": "416-555-0199",
+          "captured": "(416) 555-0146",
+          "expected_as": "4165550199",
+          "captured_as": "4165550146"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "485 Cedar Ave, Unit 1519, Ottawa, ON K1P 6O6",
+          "captured": "485 Cedar Avenue Unit 1519 Ottawa ON K1P 6O6",
+          "expected_as": "485 cedar ave unit 1519 ottawa on k1p 6o6",
+          "captured_as": "485 cedar ave unit 1519 ottawa on k1p 6o6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 22,
+      "label": "P-1022",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1022",
+          "title": "Annie Wilson - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Annie",
+        "last_name": "Wilson",
+        "date_of_birth": "March 4, 1992 (aged 34 years)",
+        "email": "annie.wilson@example.com",
+        "phone": "(416) 555-0182",
+        "address": "203 Harbour Road Unit 1089 Ottawa ON K1P 1P6",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Annie",
+          "captured": "Annie",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Wilson",
+          "captured": "Wilson",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "03/04/1992",
+          "captured": "March 4, 1992 (aged 34 years)",
+          "expected_as": "1992-03-04",
+          "captured_as": "1992-03-04"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "annie.wilson@example.com",
+          "captured": "annie.wilson@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0182",
+          "captured": "(416) 555-0182",
+          "expected_as": "4165550182",
+          "captured_as": "4165550182"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "203 Harbour Rd, Unit 1089, Ottawa, ON K1P 1P6",
+          "captured": "203 Harbour Road Unit 1089 Ottawa ON K1P 1P6",
+          "expected_as": "203 harbour rd unit 1089 ottawa on k1p 1p6",
+          "captured_as": "203 harbour rd unit 1089 ottawa on k1p 1p6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 23,
+      "label": "P-1023",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1023",
+          "title": "Guido Cerf - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Guido",
+        "last_name": "Cerf",
+        "date_of_birth": "November 9, 1984 (aged 41 years)",
+        "email": "guido.cerf@example.com",
+        "phone": "",
+        "address": "803 Queen Street Calgary AB T2P 6C7",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Guido",
+          "captured": "Guido",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Cerf",
+          "captured": "Cerf",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1984-11-09",
+          "captured": "November 9, 1984 (aged 41 years)",
+          "expected_as": "1984-11-09",
+          "captured_as": "1984-11-09"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "guido.cerf@example.com",
+          "captured": "guido.cerf@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "missing",
+          "expected": "416-555-0159",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "803 Queen St, Calgary, AB T2P 6C7",
+          "captured": "803 Queen Street Calgary AB T2P 6C7",
+          "expected_as": "803 queen st calgary ab t2p 6c7",
+          "captured_as": "803 queen st calgary ab t2p 6c7"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 24,
+      "label": "P-1024",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1024",
+          "title": "Mary Hopper - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Mary",
+        "last_name": "Hopper",
+        "date_of_birth": "April 2, 1964 (aged 62 years)",
+        "email": "mary.hopper@example.com",
+        "phone": "416-555-0178",
+        "address": "176 Lakeshore Boulevard Unit 410 Toronto ON M5V 8Z3",
+        "status": "Closed"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Mary",
+          "captured": "Mary",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Hopper",
+          "captured": "Hopper",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1964-04-02",
+          "captured": "April 2, 1964 (aged 62 years)",
+          "expected_as": "1964-04-02",
+          "captured_as": "1964-04-02"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "mary.hopper@example.com",
+          "captured": "mary.hopper@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0178",
+          "captured": "416-555-0178",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "176 Lakeshore Blvd, Unit 410, Toronto, ON M5V 8Z3",
+          "captured": "176 Lakeshore Boulevard Unit 410 Toronto ON M5V 8Z3",
+          "expected_as": "176 lakeshore blvd unit 410 toronto on m5v 8z3",
+          "captured_as": "176 lakeshore blvd unit 410 toronto on m5v 8z3"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "closed",
+          "captured": "Closed",
+          "expected_as": "closed",
+          "captured_as": "closed"
+        }
+      ]
+    },
+    {
+      "row": 25,
+      "label": "P-1025",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1025",
+          "title": "Leslie Dijkstra - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Leslie",
+        "last_name": "Dijkstra",
+        "date_of_birth": "June 9, 1981 (aged 45 years)",
+        "email": "leslie.dijkstra@example.com",
+        "phone": "(416) 555-0155",
+        "address": "161 Lakeshore Boulevard Unit 130 Toronto ON M5V 2Q3",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Leslie",
+          "captured": "Leslie",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Dijkstra",
+          "captured": "Dijkstra",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "06/09/1981",
+          "captured": "June 9, 1981 (aged 45 years)",
+          "expected_as": "1981-06-09",
+          "captured_as": "1981-06-09"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "LESLIE.DIJKSTRA@EXAMPLE.COM",
+          "captured": "leslie.dijkstra@example.com",
+          "expected_as": "leslie.dijkstra@example.com",
+          "captured_as": "leslie.dijkstra@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0155",
+          "captured": "(416) 555-0155",
+          "expected_as": "4165550155",
+          "captured_as": "4165550155"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "161 Lakeshore Blvd, Unit 130, Toronto, ON M5V 2Q3",
+          "captured": "161 Lakeshore Boulevard Unit 130 Toronto ON M5V 2Q3",
+          "expected_as": "161 lakeshore blvd unit 130 toronto on m5v 2q3",
+          "captured_as": "161 lakeshore blvd unit 130 toronto on m5v 2q3"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 26,
+      "label": "P-1026",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1026",
+          "title": "Evelyn Goldwasser - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Evelyn",
+        "last_name": "Goldwasser",
+        "date_of_birth": "July 6, 1952 (aged 74 years)",
+        "email": "evelyn.goldwasser@example.com (Verified)",
+        "phone": "416-555-0153",
+        "address": "259 Queen Street Montreal QC H2X 6I9",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Evelyn",
+          "captured": "Evelyn",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Goldwasser",
+          "captured": "Goldwasser",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1952-07-06",
+          "captured": "July 6, 1952 (aged 74 years)",
+          "expected_as": "1952-07-06",
+          "captured_as": "1952-07-06"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "evelyn.goldwasser@example.com",
+          "captured": "evelyn.goldwasser@example.com (Verified)",
+          "expected_as": "evelyn.goldwasser@example.com",
+          "captured_as": "evelyn.goldwasser@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0153",
+          "captured": "416-555-0153",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "259 Queen St, Montreal, QC H2X 6I9",
+          "captured": "259 Queen Street Montreal QC H2X 6I9",
+          "expected_as": "259 queen st montreal qc h2x 6i9",
+          "captured_as": "259 queen st montreal qc h2x 6i9"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 27,
+      "label": "P-1027",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1027",
+          "title": "Vint van Rossum - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Vint",
+        "last_name": "van Rossum",
+        "date_of_birth": "September 27, 1981 (aged 45 years)",
+        "email": "vint.vanrossum@example.com (Verified)",
+        "phone": "(416) 555-0168",
+        "address": "921 Birch Crescent Unit 1295 Vancouver BC V6B 7Q3",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Vint",
+          "captured": "Vint",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "van Rossum",
+          "captured": "van Rossum",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "mismatch",
+          "expected": "1981-09-29",
+          "captured": "September 27, 1981 (aged 45 years)",
+          "expected_as": "1981-09-29",
+          "captured_as": "1981-09-27"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "vint.vanrossum@example.com",
+          "captured": "vint.vanrossum@example.com (Verified)",
+          "expected_as": "vint.vanrossum@example.com",
+          "captured_as": "vint.vanrossum@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0168",
+          "captured": "(416) 555-0168",
+          "expected_as": "4165550168",
+          "captured_as": "4165550168"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "921 Birch Cres, Unit 1295, Vancouver, BC V6B 7Q3",
+          "captured": "921 Birch Crescent Unit 1295 Vancouver BC V6B 7Q3",
+          "expected_as": "921 birch cres unit 1295 vancouver bc v6b 7q3",
+          "captured_as": "921 birch cres unit 1295 vancouver bc v6b 7q3"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 28,
+      "label": "P-1028",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1028",
+          "title": "Adele Sammet - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Adele",
+        "last_name": "Sammet",
+        "date_of_birth": "June 27, 1989 (aged 37 years)",
+        "email": "adele.sammet@example.com (Verified)",
+        "phone": "+1 416 555 0179",
+        "address": "797 Lakeshore Boulevard Halifax NS B3H 3E8",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Adele",
+          "captured": "Adele",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Sammet",
+          "captured": "Sammet",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "06/27/1989",
+          "captured": "June 27, 1989 (aged 37 years)",
+          "expected_as": "1989-06-27",
+          "captured_as": "1989-06-27"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "adele.sammet@example.com",
+          "captured": "adele.sammet@example.com (Verified)",
+          "expected_as": "adele.sammet@example.com",
+          "captured_as": "adele.sammet@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0179",
+          "captured": "+1 416 555 0179",
+          "expected_as": "4165550179",
+          "captured_as": "4165550179"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "797 Lakeshore Blvd, Halifax, NS B3H 3E8",
+          "captured": "797 Lakeshore Boulevard Halifax NS B3H 3E8",
+          "expected_as": "797 lakeshore blvd halifax ns b3h 3e8",
+          "captured_as": "797 lakeshore blvd halifax ns b3h 3e8"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 29,
+      "label": "P-1029",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1029",
+          "title": "Whitfield Torvalds - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Whitfield",
+        "last_name": "Torvalds",
+        "date_of_birth": "July 3, 1996 (aged 30 years)",
+        "email": "whitfield.torvalds@example.com (Verified)",
+        "phone": "416-555-0105",
+        "address": "545 Birch Crescent Toronto ON M5V 4G5",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Whitfield",
+          "captured": "Whitfield",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Torvalds",
+          "captured": "Torvalds",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1996-07-03",
+          "captured": "July 3, 1996 (aged 30 years)",
+          "expected_as": "1996-07-03",
+          "captured_as": "1996-07-03"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "WHITFIELD.TORVALDS@EXAMPLE.COM",
+          "captured": "whitfield.torvalds@example.com (Verified)",
+          "expected_as": "whitfield.torvalds@example.com",
+          "captured_as": "whitfield.torvalds@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0105",
+          "captured": "416-555-0105",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "545 Birch Cres, Toronto, ON M5V 4G5",
+          "captured": "545 Birch Crescent Toronto ON M5V 4G5",
+          "expected_as": "545 birch cres toronto on m5v 4g5",
+          "captured_as": "545 birch cres toronto on m5v 4g5"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 30,
+      "label": "P-1030",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1030",
+          "title": "Jean Perlman - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Jean",
+        "last_name": "Perlman",
+        "date_of_birth": "July 2, 1952 (aged 74 years)",
+        "email": "jean.perlman@example.com (Verified)",
+        "phone": "416-555-0125",
+        "address": "780 King Street Unit 767 Calgary AB T2P 9T9",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Jean",
+          "captured": "Jean",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Perlman",
+          "captured": "Perlman",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1952-07-02",
+          "captured": "July 2, 1952 (aged 74 years)",
+          "expected_as": "1952-07-02",
+          "captured_as": "1952-07-02"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "jean.perlman@example.com",
+          "captured": "jean.perlman@example.com (Verified)",
+          "expected_as": "jean.perlman@example.com",
+          "captured_as": "jean.perlman@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0125",
+          "captured": "416-555-0125",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "780 King St, Unit 767, Calgary, AB T2P 9T9",
+          "captured": "780 King Street Unit 767 Calgary AB T2P 9T9",
+          "expected_as": "780 king st unit 767 calgary ab t2p 9t9",
+          "captured_as": "780 king st unit 767 calgary ab t2p 9t9"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 31,
+      "label": "P-1031",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1031",
+          "title": "Ivan Wirth - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Ivan",
+        "last_name": "Wirth",
+        "date_of_birth": "November 20, 1992 (aged 33 years)",
+        "email": "ivan.wirth@example.com (Verified)",
+        "phone": "+1 416 555 0117",
+        "address": "521 Queen Street Vancouver BC V6B 9G8",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "mismatch",
+          "expected": "Kathryn",
+          "captured": "Ivan",
+          "expected_as": "Kathryn",
+          "captured_as": "Ivan"
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Wirth",
+          "captured": "Wirth",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "11/20/1992",
+          "captured": "November 20, 1992 (aged 33 years)",
+          "expected_as": "1992-11-20",
+          "captured_as": "1992-11-20"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "ivan.wirth@example.com",
+          "captured": "ivan.wirth@example.com (Verified)",
+          "expected_as": "ivan.wirth@example.com",
+          "captured_as": "ivan.wirth@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0117",
+          "captured": "+1 416 555 0117",
+          "expected_as": "4165550117",
+          "captured_as": "4165550117"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "521 Queen St, Vancouver, BC V6B 9G8",
+          "captured": "521 Queen Street Vancouver BC V6B 9G8",
+          "expected_as": "521 queen st vancouver bc v6b 9g8",
+          "captured_as": "521 queen st vancouver bc v6b 9g8"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 32,
+      "label": "P-1032",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1032",
+          "title": "Lynn Boyd - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Lynn",
+        "last_name": "Boyd",
+        "date_of_birth": "May 8, 1978 (aged 48 years)",
+        "email": "lynn.boyd@example.com",
+        "phone": "416-555-0199",
+        "address": "76 Queen Street Calgary AB T2P 5Z2",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Lynn",
+          "captured": "Lynn",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Boyd",
+          "captured": "Boyd",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1978-05-08",
+          "captured": "May 8, 1978 (aged 48 years)",
+          "expected_as": "1978-05-08",
+          "captured_as": "1978-05-08"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "lynn.boyd@example.com",
+          "captured": "lynn.boyd@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0199",
+          "captured": "416-555-0199",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "76 Queen St, Calgary, AB T2P 5Z2",
+          "captured": "76 Queen Street Calgary AB T2P 5Z2",
+          "expected_as": "76 queen st calgary ab t2p 5z2",
+          "captured_as": "76 queen st calgary ab t2p 5z2"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 33,
+      "label": "P-1033",
+      "status": "failed",
+      "error": "step 2 wait_for #profile failed: Locator.wait_for: Timeout 10000ms exceeded.",
+      "screenshots": [
+        {
+          "name": "FAIL",
+          "file": "01_FAIL.png",
+          "url": "http://localhost:8000/profile.html?id=P-1033",
+          "title": "Not found - Demo People Portal"
+        }
+      ],
+      "extracted": {},
+      "outcome": "failed",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "unchecked",
+          "expected": "Ada",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "unchecked",
+          "expected": "Lovelace",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "unchecked",
+          "expected": "1982-11-08",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "email",
+          "result": "unchecked",
+          "expected": "ADA.LOVELACE@EXAMPLE.COM",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "unchecked",
+          "expected": "416-555-0120",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "unchecked",
+          "expected": "148 Cedar Ave, Ottawa, ON K1P 2M8",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "status",
+          "result": "unchecked",
+          "expected": "active",
+          "captured": "",
+          "expected_as": "",
+          "captured_as": ""
+        }
+      ]
+    },
+    {
+      "row": 34,
+      "label": "P-1034",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1034",
+          "title": "Grace Liskov - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Grace",
+        "last_name": "Liskov",
+        "date_of_birth": "April 4, 1996 (aged 30 years)",
+        "email": "grace.liskov@example.com (Verified)",
+        "phone": "+1 416 555 0102",
+        "address": "415 Harbour Road Calgary AB T2P 6C6",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Grace",
+          "captured": "Grace",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Liskov",
+          "captured": "Liskov",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "04/04/1996",
+          "captured": "April 4, 1996 (aged 30 years)",
+          "expected_as": "1996-04-04",
+          "captured_as": "1996-04-04"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "grace.liskov@example.com",
+          "captured": "grace.liskov@example.com (Verified)",
+          "expected_as": "grace.liskov@example.com",
+          "captured_as": "grace.liskov@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0102",
+          "captured": "+1 416 555 0102",
+          "expected_as": "4165550102",
+          "captured_as": "4165550102"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "415 Harbour Rd, Calgary, AB T2P 6C6",
+          "captured": "415 Harbour Road Calgary AB T2P 6C6",
+          "expected_as": "415 harbour rd calgary ab t2p 6c6",
+          "captured_as": "415 harbour rd calgary ab t2p 6c6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 35,
+      "label": "P-1035",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1035",
+          "title": "Alan Backus - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Alan",
+        "last_name": "Backus",
+        "date_of_birth": "August 16, 1951 (aged 75 years)",
+        "email": "alan.backus@example.com (Verified)",
+        "phone": "+1 416 555 0129",
+        "address": "395 Harbour Road Halifax NS B3H 9C2",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Alan",
+          "captured": "Alan",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Backus",
+          "captured": "Backus",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1951-08-16",
+          "captured": "August 16, 1951 (aged 75 years)",
+          "expected_as": "1951-08-16",
+          "captured_as": "1951-08-16"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "alan.backus@example.com",
+          "captured": "alan.backus@example.com (Verified)",
+          "expected_as": "alan.backus@example.com",
+          "captured_as": "alan.backus@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0129",
+          "captured": "+1 416 555 0129",
+          "expected_as": "4165550129",
+          "captured_as": "4165550129"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "395 Harbour Rd, Halifax, NS B3H 9C2",
+          "captured": "395 Harbour Road Halifax NS B3H 9C2",
+          "expected_as": "395 harbour rd halifax ns b3h 9c2",
+          "captured_as": "395 harbour rd halifax ns b3h 9c2"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 36,
+      "label": "P-1036",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1036",
+          "title": "Katherine Easley - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Katherine",
+        "last_name": "Easley",
+        "date_of_birth": "July 21, 1953 (aged 73 years)",
+        "email": "katherine.easley@example.com (Verified)",
+        "phone": "416-555-0151",
+        "address": "929 Lakeshore Boulevard Montreal QC H2X 7V5",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Katherine",
+          "captured": "Katherine",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Easley",
+          "captured": "Easley",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1953-07-21",
+          "captured": "July 21, 1953 (aged 73 years)",
+          "expected_as": "1953-07-21",
+          "captured_as": "1953-07-21"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "katherine.easley@example.com",
+          "captured": "katherine.easley@example.com (Verified)",
+          "expected_as": "katherine.easley@example.com",
+          "captured_as": "katherine.easley@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0151",
+          "captured": "416-555-0151",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "929 Lakeshore Blvd, Montreal, QC H2X 7V5",
+          "captured": "929 Lakeshore Boulevard Montreal QC H2X 7V5",
+          "expected_as": "929 lakeshore blvd montreal qc h2x 7v5",
+          "captured_as": "929 lakeshore blvd montreal qc h2x 7v5"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 37,
+      "label": "P-1037",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1037",
+          "title": "Linus Diffie - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Linus",
+        "last_name": "Diffie",
+        "date_of_birth": "May 17, 1994 (aged 32 years)",
+        "email": "linus.diffie@example.com (Verified)",
+        "phone": "+1 416 555 0134",
+        "address": "719 Harbour Road Toronto ON M5V 3N2",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Linus",
+          "captured": "Linus",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Diffie",
+          "captured": "Diffie",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "05/17/1994",
+          "captured": "May 17, 1994 (aged 32 years)",
+          "expected_as": "1994-05-17",
+          "captured_as": "1994-05-17"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "LINUS.DIFFIE@EXAMPLE.COM",
+          "captured": "linus.diffie@example.com (Verified)",
+          "expected_as": "linus.diffie@example.com",
+          "captured_as": "linus.diffie@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0134",
+          "captured": "+1 416 555 0134",
+          "expected_as": "4165550134",
+          "captured_as": "4165550134"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "719 Harbour Rd, Toronto, ON M5V 3N2",
+          "captured": "719 Harbour Road Toronto ON M5V 3N2",
+          "expected_as": "719 harbour rd toronto on m5v 3n2",
+          "captured_as": "719 harbour rd toronto on m5v 3n2"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 38,
+      "label": "P-1038",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1038",
+          "title": "Margaret Johnson - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Margaret",
+        "last_name": "Johnson",
+        "date_of_birth": "July 7, 1957 (aged 69 years)",
+        "email": "margaret.johnson@example.com",
+        "phone": "+1 416 555 0170",
+        "address": "624 Queen Street Toronto ON M5V 8A6",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Margaret",
+          "captured": "Margaret",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Johnson",
+          "captured": "Johnson",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1957-07-07",
+          "captured": "July 7, 1957 (aged 69 years)",
+          "expected_as": "1957-07-07",
+          "captured_as": "1957-07-07"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "margaret.johnson@example.com",
+          "captured": "margaret.johnson@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0170",
+          "captured": "+1 416 555 0170",
+          "expected_as": "4165550170",
+          "captured_as": "4165550170"
+        },
+        {
+          "field": "address",
+          "result": "mismatch",
+          "expected": "624 Queen St, Unit 2, Toronto, ON M5V 8A6",
+          "captured": "624 Queen Street Toronto ON M5V 8A6",
+          "expected_as": "624 queen st unit 2 toronto on m5v 8a6",
+          "captured_as": "624 queen st toronto on m5v 8a6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 39,
+      "label": "P-1039",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1039",
+          "title": "Dennis Knuth - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Dennis",
+        "last_name": "Knuth",
+        "date_of_birth": "August 5, 1961 (aged 65 years)",
+        "email": "dennis.knuth@example.com (Verified)",
+        "phone": "(416) 555-0139",
+        "address": "46 Queen Street Toronto ON M5V 1F4",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Dennis",
+          "captured": "Dennis",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Knuth",
+          "captured": "Knuth",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1961-08-05",
+          "captured": "August 5, 1961 (aged 65 years)",
+          "expected_as": "1961-08-05",
+          "captured_as": "1961-08-05"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "dennis.knuth@example.com",
+          "captured": "dennis.knuth@example.com (Verified)",
+          "expected_as": "dennis.knuth@example.com",
+          "captured_as": "dennis.knuth@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0139",
+          "captured": "(416) 555-0139",
+          "expected_as": "4165550139",
+          "captured_as": "4165550139"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "46 Queen St, Toronto, ON M5V 1F4",
+          "captured": "46 Queen Street Toronto ON M5V 1F4",
+          "expected_as": "46 queen st toronto on m5v 1f4",
+          "captured_as": "46 queen st toronto on m5v 1f4"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 40,
+      "label": "P-1040",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1040",
+          "title": "Barbara Clarke - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Barbara",
+        "last_name": "Clarke",
+        "date_of_birth": "January 6, 1976 (aged 50 years)",
+        "email": "barbara.clarke@example.com (Verified)",
+        "phone": "(416) 555-0102",
+        "address": "458 Lakeshore Boulevard Montreal QC H2X 5B1",
+        "status": "Pending review"
+      },
+      "outcome": "no_result",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "unchecked",
+          "expected": "",
+          "captured": "Barbara",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "unchecked",
+          "expected": "",
+          "captured": "Clarke",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "unchecked",
+          "expected": "",
+          "captured": "January 6, 1976 (aged 50 years)",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "email",
+          "result": "unchecked",
+          "expected": "",
+          "captured": "barbara.clarke@example.com (Verified)",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "unchecked",
+          "expected": "",
+          "captured": "(416) 555-0102",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "unchecked",
+          "expected": "",
+          "captured": "458 Lakeshore Boulevard Montreal QC H2X 5B1",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "status",
+          "result": "unchecked",
+          "expected": "",
+          "captured": "Pending review",
+          "expected_as": "",
+          "captured_as": ""
+        }
+      ]
+    },
+    {
+      "row": 41,
+      "label": "P-1041",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1041",
+          "title": "Edsger Lamport - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Edsger",
+        "last_name": "Lamport",
+        "date_of_birth": "February 19, 1996 (aged 30 years)",
+        "email": "edsger.lamport@example.com",
+        "phone": "+1 416 555 0169",
+        "address": "488 Queen Street Unit 318 Calgary AB T2P 7V8",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Edsger",
+          "captured": "Edsger",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Lamport",
+          "captured": "Lamport",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1996-02-19",
+          "captured": "February 19, 1996 (aged 30 years)",
+          "expected_as": "1996-02-19",
+          "captured_as": "1996-02-19"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "EDSGER.LAMPORT@EXAMPLE.COM",
+          "captured": "edsger.lamport@example.com",
+          "expected_as": "edsger.lamport@example.com",
+          "captured_as": "edsger.lamport@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0169",
+          "captured": "+1 416 555 0169",
+          "expected_as": "4165550169",
+          "captured_as": "4165550169"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "488 Queen St, Unit 318, Calgary, AB T2P 7V8",
+          "captured": "488 Queen Street Unit 318 Calgary AB T2P 7V8",
+          "expected_as": "488 queen st unit 318 calgary ab t2p 7v8",
+          "captured_as": "488 queen st unit 318 calgary ab t2p 7v8"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 42,
+      "label": "P-1042",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1042",
+          "title": "Frances Conway - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Frances",
+        "last_name": "Conway",
+        "date_of_birth": "April 22, 1969 (aged 57 years)",
+        "email": "frances.conway@example.com (Verified)",
+        "phone": "416-555-0106",
+        "address": "237 Harbour Road Unit 1548 Ottawa ON K1P 3M6",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Frances",
+          "captured": "Frances",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Conway",
+          "captured": "Conway",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1969-04-22",
+          "captured": "April 22, 1969 (aged 57 years)",
+          "expected_as": "1969-04-22",
+          "captured_as": "1969-04-22"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "frances.conway@example.com",
+          "captured": "frances.conway@example.com (Verified)",
+          "expected_as": "frances.conway@example.com",
+          "captured_as": "frances.conway@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0106",
+          "captured": "416-555-0106",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "237 Harbour Rd, Unit 1548, Ottawa, ON K1P 3M6",
+          "captured": "237 Harbour Road Unit 1548 Ottawa ON K1P 3M6",
+          "expected_as": "237 harbour rd unit 1548 ottawa on k1p 3m6",
+          "captured_as": "237 harbour rd unit 1548 ottawa on k1p 3m6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 43,
+      "label": "P-1043",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1043",
+          "title": "Donald Ritchie - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Donald",
+        "last_name": "Ritchie",
+        "date_of_birth": "December 6, 1972 (aged 53 years)",
+        "email": "donald.ritchie@example.com (Verified)",
+        "phone": "(416) 555-0176",
+        "address": "443 Lakeshore Boulevard Unit 274 Toronto ON M5V 7Q5",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Donald",
+          "captured": "Donald",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Ritchie",
+          "captured": "Ritchie",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "12/06/1972",
+          "captured": "December 6, 1972 (aged 53 years)",
+          "expected_as": "1972-12-06",
+          "captured_as": "1972-12-06"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "donald.ritchie@example.com",
+          "captured": "donald.ritchie@example.com (Verified)",
+          "expected_as": "donald.ritchie@example.com",
+          "captured_as": "donald.ritchie@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0176",
+          "captured": "(416) 555-0176",
+          "expected_as": "4165550176",
+          "captured_as": "4165550176"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "443 Lakeshore Blvd, Unit 274, Toronto, ON M5V 7Q5",
+          "captured": "443 Lakeshore Boulevard Unit 274 Toronto ON M5V 7Q5",
+          "expected_as": "443 lakeshore blvd unit 274 toronto on m5v 7q5",
+          "captured_as": "443 lakeshore blvd unit 274 toronto on m5v 7q5"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 44,
+      "label": "P-1044",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1044",
+          "title": "Radia Lamarr - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Radia",
+        "last_name": "Lamarr",
+        "date_of_birth": "March 22, 1991 (aged 35 years)",
+        "email": "radia.lamarr@example.com (Verified)",
+        "phone": "+1 416 555 0170",
+        "address": "191 Lakeshore Boulevard Montreal QC H2X 5L6",
+        "status": "Active"
+      },
+      "outcome": "mismatch",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Radia",
+          "captured": "Radia",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Lamarr",
+          "captured": "Lamarr",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1991-03-22",
+          "captured": "March 22, 1991 (aged 35 years)",
+          "expected_as": "1991-03-22",
+          "captured_as": "1991-03-22"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "radia.lamarr@example.com",
+          "captured": "radia.lamarr@example.com (Verified)",
+          "expected_as": "radia.lamarr@example.com",
+          "captured_as": "radia.lamarr@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "mismatch",
+          "expected": "416-555-0100",
+          "captured": "+1 416 555 0170",
+          "expected_as": "4165550100",
+          "captured_as": "4165550170"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "191 Lakeshore Blvd, Montreal, QC H2X 5L6",
+          "captured": "191 Lakeshore Boulevard Montreal QC H2X 5L6",
+          "expected_as": "191 lakeshore blvd montreal qc h2x 5l6",
+          "captured_as": "191 lakeshore blvd montreal qc h2x 5l6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 45,
+      "label": "P-1045",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1045",
+          "title": "Ken Stroustrup - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Ken",
+        "last_name": "Stroustrup",
+        "date_of_birth": "July 19, 1969 (aged 57 years)",
+        "email": "ken.stroustrup@example.com (Verified)",
+        "phone": "(416) 555-0164",
+        "address": "367 Lakeshore Boulevard Toronto ON M5V 2P5",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Ken",
+          "captured": "Ken",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Stroustrup",
+          "captured": "Stroustrup",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1969-07-19",
+          "captured": "July 19, 1969 (aged 57 years)",
+          "expected_as": "1969-07-19",
+          "captured_as": "1969-07-19"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "KEN.STROUSTRUP@EXAMPLE.COM",
+          "captured": "ken.stroustrup@example.com (Verified)",
+          "expected_as": "ken.stroustrup@example.com",
+          "captured_as": "ken.stroustrup@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0164",
+          "captured": "(416) 555-0164",
+          "expected_as": "4165550164",
+          "captured_as": "4165550164"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "367 Lakeshore Blvd, Toronto, ON M5V 2P5",
+          "captured": "367 Lakeshore Boulevard Toronto ON M5V 2P5",
+          "expected_as": "367 lakeshore blvd toronto on m5v 2p5",
+          "captured_as": "367 lakeshore blvd toronto on m5v 2p5"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 46,
+      "label": "P-1046",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1046",
+          "title": "Hedy Goldberg - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Hedy",
+        "last_name": "Goldberg",
+        "date_of_birth": "February 25, 1958 (aged 68 years)",
+        "email": "hedy.goldberg@example.com (Verified)",
+        "phone": "(416) 555-0138",
+        "address": "272 King Street Unit 919 Ottawa ON K1P 1M1",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Hedy",
+          "captured": "Hedy",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Goldberg",
+          "captured": "Goldberg",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "02/25/1958",
+          "captured": "February 25, 1958 (aged 68 years)",
+          "expected_as": "1958-02-25",
+          "captured_as": "1958-02-25"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "hedy.goldberg@example.com",
+          "captured": "hedy.goldberg@example.com (Verified)",
+          "expected_as": "hedy.goldberg@example.com",
+          "captured_as": "hedy.goldberg@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "cleaned",
+          "expected": "416-555-0138",
+          "captured": "(416) 555-0138",
+          "expected_as": "4165550138",
+          "captured_as": "4165550138"
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "272 King St, Unit 919, Ottawa, ON K1P 1M1",
+          "captured": "272 King Street Unit 919 Ottawa ON K1P 1M1",
+          "expected_as": "272 king st unit 919 ottawa on k1p 1m1",
+          "captured_as": "272 king st unit 919 ottawa on k1p 1m1"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 47,
+      "label": "P-1047",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1047",
+          "title": "John Turing - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "John",
+        "last_name": "Turing",
+        "date_of_birth": "June 23, 1997 (aged 29 years)",
+        "email": "john.turing@example.com (Verified)",
+        "phone": "416-555-0192",
+        "address": "875 Lakeshore Boulevard Unit 1567 Vancouver BC V6B 7Y6",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "John",
+          "captured": "John",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Turing",
+          "captured": "Turing",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1997-06-23",
+          "captured": "June 23, 1997 (aged 29 years)",
+          "expected_as": "1997-06-23",
+          "captured_as": "1997-06-23"
+        },
+        {
+          "field": "email",
+          "result": "cleaned",
+          "expected": "john.turing@example.com",
+          "captured": "john.turing@example.com (Verified)",
+          "expected_as": "john.turing@example.com",
+          "captured_as": "john.turing@example.com"
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0192",
+          "captured": "416-555-0192",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "875 Lakeshore Blvd, Unit 1567, Vancouver, BC V6B 7Y6",
+          "captured": "875 Lakeshore Boulevard Unit 1567 Vancouver BC V6B 7Y6",
+          "expected_as": "875 lakeshore blvd unit 1567 vancouver bc v6b 7y6",
+          "captured_as": "875 lakeshore blvd unit 1567 vancouver bc v6b 7y6"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
+    },
+    {
+      "row": 48,
+      "label": "P-1048",
+      "status": "passed",
+      "error": "",
+      "screenshots": [
+        {
+          "name": "profile",
+          "file": "01_profile.png",
+          "url": "http://localhost:8000/profile.html?id=P-1048",
+          "title": "Shafi Allen - Demo People Portal"
+        }
+      ],
+      "extracted": {
+        "first_name": "Shafi",
+        "last_name": "Allen",
+        "date_of_birth": "December 27, 1962 (aged 63 years)",
+        "email": "shafi.allen@example.com",
+        "phone": "416-555-0172",
+        "address": "46 Elm Drive Unit 1536 Vancouver BC V6B 3Q9",
+        "status": "Active"
+      },
+      "outcome": "match",
+      "checks": [
+        {
+          "field": "first_name",
+          "result": "match",
+          "expected": "Shafi",
+          "captured": "Shafi",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "last_name",
+          "result": "match",
+          "expected": "Allen",
+          "captured": "Allen",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "date_of_birth",
+          "result": "cleaned",
+          "expected": "1962-12-27",
+          "captured": "December 27, 1962 (aged 63 years)",
+          "expected_as": "1962-12-27",
+          "captured_as": "1962-12-27"
+        },
+        {
+          "field": "email",
+          "result": "match",
+          "expected": "shafi.allen@example.com",
+          "captured": "shafi.allen@example.com",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "phone",
+          "result": "match",
+          "expected": "416-555-0172",
+          "captured": "416-555-0172",
+          "expected_as": "",
+          "captured_as": ""
+        },
+        {
+          "field": "address",
+          "result": "cleaned",
+          "expected": "46 Elm Dr, Unit 1536, Vancouver, BC V6B 3Q9",
+          "captured": "46 Elm Drive Unit 1536 Vancouver BC V6B 3Q9",
+          "expected_as": "46 elm dr unit 1536 vancouver bc v6b 3q9",
+          "captured_as": "46 elm dr unit 1536 vancouver bc v6b 3q9"
+        },
+        {
+          "field": "status",
+          "result": "cleaned",
+          "expected": "active",
+          "captured": "Active",
+          "expected_as": "active",
+          "captured_as": "active"
+        }
+      ]
     }
   ],
-  "finished": "2026-11-27T08:21:55",
-  "passed": 3,
-  "failed": 0
+  "finished": "2026-11-29T20:01:44",
+  "passed": 46,
+  "failed": 2,
+  "comparison": {
+    "expected": "expected.csv",
+    "key": "person_id",
+    "fields": [
+      {
+        "name": "first_name",
+        "label": "First name",
+        "type": "text",
+        "column": "first_name"
+      },
+      {
+        "name": "last_name",
+        "label": "Last name",
+        "type": "text",
+        "column": "last_name"
+      },
+      {
+        "name": "date_of_birth",
+        "label": "Date of birth",
+        "type": "date",
+        "column": "date_of_birth"
+      },
+      {
+        "name": "email",
+        "label": "Email",
+        "type": "email",
+        "column": "email"
+      },
+      {
+        "name": "phone",
+        "label": "Phone",
+        "type": "phone",
+        "column": "phone"
+      },
+      {
+        "name": "address",
+        "label": "Address",
+        "type": "address",
+        "column": "address"
+      },
+      {
+        "name": "status",
+        "label": "Status",
+        "type": "text",
+        "column": "status"
+      }
+    ],
+    "unused": 0
+  }
 }
