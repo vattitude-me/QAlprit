@@ -67,6 +67,22 @@ Next, in this order:
 4. The 180 "No known blocker" screens in the report. Start with the 44 near matches, which may only need a check by eye, then Transactions categories, profile updates and Spaces.
 5. Rebuild the report and the team zip. Update `scripts/tng_copy_compare/core.py` and `build.py` for the new flows first (see the run book).
 
+## 4a. Build 420 gap run (2026-12-04, Windows, Pixel 9 Pro)
+
+Signed in as the Ross Geller test user, who has cards, Business FlexiDraft and business accounts. Only the screens build 418 missed were captured, into `results/tng-capture-420/` (one folder and one `paths/<flow>.yaml` per flow). Read `results/tng-capture-420/FLOWS.md` for what each flow covers, the state it leaves, the findings and what was not captured. `COVERAGE.md` there lists the deck screens they reach.
+
+- Estimated deck coverage: about 315 of 1,095 screens (28.8%, was 23.4%) and 55% of deck flows touched (was 45%). Measured with `scripts/tng_copy_compare/score_new.py`. Not yet in `core.py`, so a report rebuild still shows 256.
+- On Windows, run the report scripts with `python -X utf8`. `rebuild.sh` uses `.venv/bin/python`, which is `.venv/Scripts/python` on Windows.
+- Start `serve` with `--allow-xy` so switch and seek bar taps are recorded (`S do '[{tap: {xy: [x, y]}}]'`). Raw `adb shell input` taps are not recorded.
+- Test data (shared OTP phone with a `#hhmmss` suffix, OTP code, Plaid dummy bank login, `TNG_EMAIL`) is in `.env`. The Incode test IDs are in `datasets/flows/tng-nonprod/onboarding.csv` (from `data/Incode Digital IDs.pdf`, both untracked).
+
+Next:
+
+1. Onboarding with an Incode test ID. A Quebec licence row (`qc_davis` or `qc_fortin`) also reaches IDV Quebec. Needs the person to log out and reset the app. This is the only way past 50%.
+2. Business onboarding with the same data, then French.
+3. Add the `COVERAGE.md` screens to `core.py` (`NEWEX`), the new folders to `AL` in `cov.py`, copy the screens into `results/tng-exploration/` with `FLOWS` entries, and rebuild the report.
+4. Ask the person: cancel FlexiDraft, change the password (the tool refused it), phone number change.
+
 ## 5. What runs on its own and what needs you
 
 The agent follows the run book and drives the phone by itself. It stops and asks you to:

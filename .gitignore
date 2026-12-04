@@ -35,3 +35,4 @@ specs/smoke/
 # pytest-cov data
 .coverage
 .coverage.*
+claude-memory/*
