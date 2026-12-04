@@ -1,0 +1,59 @@
+import pickle,re,sys
+exec(open('ext.py').read())
+L,D,res=pickle.load(open('m.pkl','rb'));out,LS,DF,AL=pickle.load(open('cov.pkl','rb'))
+M={'account-home':'B 001 002 003 005 008 010 011 012','alias-registration':'B 001 002 008 013 014! 015! 016;F 009 010 011! 020','att-and-bill-64':'B 001 003',
+'bill-payment':'B 002 004 005 010 011 013 023 024 026 027 031 032;F 003 006 012 021;E 014! 030','cheque-and-draft-acceptance':'B 002 003 005 010 012 013 015 018 019 027;F 016 017',
+'customer-service':'B 004 010 012 013 014 015 016 017 019 021 023! 025 026! 027 032 040;F 011 020 041','dashboard-and-app-additions':'B 001 003 004 005 007 018',
+'e-transfer-outbound-autodeposit':'B 002 009! 019 020 022 023;F 012 013! 024','e-transfer-qa':'B 003 005 006 033','external-account-linking-plaid':'B 004;F 009',
+'idv':'B 001 002 005 008 010 013 014 016 017 020 022 023 032 041 055!;F 031!','internal-transfer':'B 002 005 009 010! 011! 012 013 016 017 019 020 021 024 025 027 028 029 032;E 022 023',
+'notifications':'B 001 002 005 006 008 011!','overdraft':'B 011 018','password-reset-and-re-access':'F 031 032 034','payee-creation':'B 001 002;F 004 005 007;E 006',
+'personal-onboarding-chequing':'B 001 002 004 006 013 014 017 020 022 025 026 027 028 029 030 031 032 033 035 036 039 040 041 043 046 047 050;E 042 048','secondary-account-opening':'B 001 002 005',
+'spaces':'B 002 006 008 011 012 013 015 016 020 023 028 031 032 036 038f 040 049;F 039!;E 018! 030!','spending-insights':'B 002 004','statements-and-documents':'B 003 004 015 018;F 014','transactions':'B 019',
+'user-and-business-settings':'B 002 005 011 015 017 031! 040 041 048 052 055 056;F 012 043 049','void-cheque':'B 001'}
+EX={}
+for d,s in M.items():
+    for part in s.split(';'):
+        k,*ids=part.split()
+        for i in ids:
+            m=re.match(r'(\d+)([!f]?)',i); EX[d+'/'+m[1]]=({'B':('en','fr'),'E':('en',),'F':('fr',)}[k],m[2])
+NEWEX={'bill-payment/006':'E','bill-payment/025':'B','business-onboarding/003':'E','business-onboarding/008':'E','business-onboarding/009':'E','business-onboarding/010':'E','business-onboarding/012':'E','business-onboarding/013':'E','business-onboarding/014':'E',
+'payee-creation/004':'E','payee-creation/010':'B','payee-creation/016':'B','payee-creation/019':'B','secondary-account-opening/006':'E','secondary-account-opening/009':'E',
+'spaces/004':'B','spaces/005':'B','spaces/014':'B','spaces/026':'B','spaces/027':'B','spending-insights/005':'B','spending-insights/008':'B',
+'statements-and-documents/006':'B','statements-and-documents/011':'B','statements-and-documents/012':'B','transactions/004':'B','transactions/007':'B','transactions/018':'B','transactions/025':'B',
+'user-and-business-settings/001':'E','user-and-business-settings/022':'E','user-and-business-settings/025':'E','user-and-business-settings/026':'B','user-and-business-settings/032':'E','user-and-business-settings/033':'E','user-and-business-settings/034':'E','user-and-business-settings/035':'E','user-and-business-settings/036':'B'}
+for k,c in NEWEX.items():
+    lg={'B':('en','fr'),'E':('en',),'F':('fr',)}[c]; o=EX.get(k)
+    EX[k]=(tuple(dict.fromkeys((o[0] if o else ())+lg)),o[1] if o else '')
+def key(sid): return re.match(r'[^/]+/\d+',sid)[0]
+PTR=re.compile(r'lives? in|moved to|same as|removed|not in prod',re.I)
+BUS={'business-onboarding','additional-copy','updated-business-pre-application-screens-overdraft'}
+def reason(r):
+    p,n=key(r['screenId']).split('/');n=int(n);t=(r['section']+' '+r['screen']).lower()
+    if p=='sms-email-and-push-notifications' or re.search(r'\b(email|sms|push)\b.*(notification|template)',t): return 'Outside the app'
+    if p=='business-onboarding': return 'Not run: business capture stopped at the ID check'
+    if p in BUS or re.search(r'\bbusiness\b|signatory|multi-profile|beneficial owner',t) or (p=='user-and-business-settings' and n>=57): return 'Needs a business profile'
+    if p=='idv-quebec' or 'quebec' in t: return 'Needs a Quebec applicant'
+    if p in('manage-card','mobile-wallet'): return 'Blocked: Cards tab never loads'
+    if p=='idv' or (p=='personal-onboarding-chequing' and n>=54): return 'Blocked: ID check fails'
+    if p.startswith('migration'): return 'Needs a migrated or waitlisted customer'
+    if p=='lending-origination' or p=='overdraft': return 'Needs an overdraft or lending offer'
+    if p=='external-account-linking-plaid' or p.startswith('external-transfer'): return 'Needs a login at another bank'
+    if p=='accountclosure': return 'Destructive: closes the account'
+    if p=='cheque-and-draft-acceptance' or p=='atf-and-hold-policy': return 'Needs a real cheque deposit'
+    if p=='customer-service' and n==24: return 'Blocked: no agent joined the chat'
+    if re.search(r'\bios\b|face id|apple',t): return 'iOS only'
+    if re.search(r'loading|processing|submitting|updating|checking|spinner|success',t): return 'Short-lived screen'
+    if re.search(r'error|fail|limit|outage|unexpected|unavailable|locked|too many|unable|went wrong|not found|insufficient|exceed|declin|reject|invalid|incorrect|timeout|timed out|expired',t): return 'Needs a forced error or limit'
+    if re.search(r'force update|sanctioned|offline|no accounts|out of scope|call status|no transactions|forbearance|unverified email|frozen|restricted|dormant|deceased|dispute|suspicious|suspend',t): return 'Needs a special account state'
+    if p=='password-reset-and-re-access': return 'Changes the test login or device'
+    return 'No known blocker'
+S=[]
+for i,r in enumerate(D):
+    k=key(r['screenId']); s=dict(i=i,id=r['screenId'],k=k,deck=r['deck'],sec=r['section'],scr=r['screen'],n=len(r['elements']),ex=EX.get(k))
+    s['scope']=not PTR.search(r['screen']+' '+r['section'])
+    if not s['scope']: s['why']='Pointer to another deck' if re.search(r'lives? in|moved to|same as',r['screen']+r['section'],re.I) else 'Removed or not in production'
+    elif not s['ex']: s['why']='Blocked: Cards tab never loads' if k=='manage-card/001' else reason(r)
+    if s['ex']:
+        s['live']={lg:out[(i,lg)][:2] for lg in s['ex'][0]}
+    S.append(s)
+I=[s for s in S if s['scope']]

@@ -43,12 +43,12 @@ The phone holds a real non-prod customer session. Breaking these rules can lock 
 
    `qalprit doctor` checks Java, Node, Appium 2 and the Android tools. Fix anything it reports before you start. On a Mac, `adb` lives at `~/Library/Application Support/QAlprit/android-sdk/platform-tools/adb` and is often not on `PATH`. Quote that path in shell commands.
 
-2. The capture script and the catalog builders are not in the PyPI package. Download them from the public repo into a `scripts/` folder. Keep this layout, because the builders read `results/` next to `scripts/`.
+2. The capture script and the catalog builders are not in the PyPI package. They live on the `feat/tng-onboarding-catalog` branch. If you cloned that branch, skip this step. Otherwise download them into a `scripts/` folder. Keep this layout, because the builders read `results/` next to `scripts/`.
 
    ```bash
    mkdir -p scripts
    for f in screen_capture.py build_tng_screen_catalog.py build_tng_screen_catalog_fr.py tng_mask_screen.sh; do
-     curl -fsSL -o scripts/$f https://raw.githubusercontent.com/vattitude-me/QAlprit/main/scripts/$f
+     curl -fsSL -o scripts/$f https://raw.githubusercontent.com/vattitude-me/QAlprit/feat/tng-onboarding-catalog/scripts/$f
    done
    chmod +x scripts/tng_mask_screen.sh
    mkdir -p results/tng-capture results/tng-capture-fr
@@ -235,21 +235,19 @@ When you re-capture for a new build, move the old logged-in files in `results/tn
 
 ## Check the copy against the copy deck
 
-This step needs the copy check kit, a private folder at `results/tng-copy-compare/` that the person keeps on their computer. It is not in this repo, because it holds the bank's copy deck. If it is not there, skip this section and say so.
-
-The kit has a frozen baseline of an earlier build (`baseline-418/`, read-only, checked with `shasum -a 256 -c --quiet CHECKSUMS.txt`), the scripts in `scripts/`, and results in `out/`. Read its `README.md` first.
+The scripts are in `scripts/tng_copy_compare/`. They need private files that are not in this repo: the copy deck in `results/CopyDeck/` and the kit in `results/tng-copy-compare/`, which holds a frozen earlier build (`baseline-418/`, read-only, checked with `shasum -a 256 -c --quiet CHECKSUMS.txt`). If they are missing, skip this section and say so. `docs/tng-pickup.md` says how to move them to a new computer.
 
 ### Quick check: what changed since the last build
 
 ```bash
-python3 -I results/tng-copy-compare/scripts/compare.py results
+python3 -I scripts/tng_copy_compare/compare.py results
 ```
 
-It reads the live catalogs, the screen XML and the copy deck (`results/CopyDeck/`), and writes `out/compare.html`: changed text with a deck check, old findings still there, screens missing, screens new, and deck changes. Move the old build's screens out of `results/tng-screen-catalog*` and `results/tng-exploration*` first, or they count as the new build.
+It reads the live catalogs, the screen XML and the copy deck (`results/CopyDeck/`), and writes `results/tng-copy-compare/out/compare.html`: changed text with a deck check, old findings still there, screens missing, screens new, and deck changes. Move the old build's screens out of `results/tng-screen-catalog*` and `results/tng-exploration*` first, or they count as the new build.
 
 ### Full report: every copy deck screen against the app
 
-The report gives each copy deck screen one result: pass, minor, fail, blocked, or missed. Never edit the scripts in `scripts/`. Copy them into a dated folder, for example `out/update-<date>/`, and change the copy:
+The report gives each copy deck screen one result: pass, minor, fail, blocked, or missed. For new flows, change these scripts in `scripts/tng_copy_compare/` first:
 
 | Script | What it does | What to change for new flows |
 |---|---|---|
@@ -261,14 +259,13 @@ The report gives each copy deck screen one result: pass, minor, fail, blocked, o
 | `build.py` | App flow list and the "not captured" list | Add the new flows and what was not captured |
 | `mk.py`, `t.html` | Builds the HTML with screenshots | Capture dates, the fix-first list, the limits text |
 
-Rebuild from that folder:
+Then rebuild from the repo folder:
 
 ```bash
-export TNG_RESULTS=$PWD/../../.. TNG_OUT=$PWD/report.html
-for s in m cov mk; do ../../../../.venv/bin/python -I -c "import sys;sys.path.insert(0,'.');exec(open('$s.py').read())" > $s.log; done
+TNG_MASK_NAMES='<regex of the test customer names>' sh scripts/tng_copy_compare/rebuild.sh
 ```
 
-`mk.py` needs Pillow, which the repo `.venv` has. Check the logs, compare the totals with the last report, then copy `report.html` to `results/tng-copy-and-coverage-report.html`. Keep the old report under another name first. Add a short section to the kit's `README.md` saying what you changed.
+It copies the scripts into `results/tng-copy-compare/out/build-<date>/`, runs them there and writes `report.html` in that folder. `TNG_MASK_NAMES` replaces those names with `[name]`. The person gives you the names; do not write them in the repo. `mk.py` needs Pillow in the repo `.venv`. Check the logs, compare the totals with the last report, then copy `report.html` to `results/tng-copy-and-coverage-report.html`. Keep the old report under another name first. Add a short section to the kit's `README.md` saying what you changed, and update "Where we left off" in `docs/tng-pickup.md`.
 
 Not-run screens with no matching rule in `reason()` show as "No known blocker". That means nothing known stops the test account from reaching them. It does not prove they are reachable. Some were captured but matched too weakly. List the near misses (best match 0.25 to 0.4) so a person can check them by eye.
 
