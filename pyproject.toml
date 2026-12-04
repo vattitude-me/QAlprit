@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qalprit"
-version = "0.1.53"
-description = "Mobile QA. Bugs caught with proof. Deterministic Markdown/YAML mobile UI test automation powered by Appium 2."
+version = "0.1.54"
+description = "Mobile QA. Bugs caught with proof. Record Android and iOS tests by hand, replay them on every build, and get a screenshot of every step."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -13,7 +13,7 @@ authors = [
     {name = "Srivatsan Sridhar", email = "vatsakrish@gmail.com"},
 ]
 requires-python = ">=3.10"
-keywords = ["mobile", "qa", "appium", "android", "ios", "testing", "automation", "redaction"]
+keywords = ["mobile", "qa", "appium", "android", "ios", "testing", "automation", "redaction", "screenshots", "visual-testing", "recorder"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
