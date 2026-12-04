@@ -12,6 +12,19 @@ Ideas planned for a later release. Nothing here ships yet.
 
 ---
 
+## [v0.1.54] - 2026-12-03
+
+### Documentation
+- The README now opens with the three ways to capture screens: by hand, with an AI agent, and on websites. It installs with `pip` first, because the desktop installers are paused, and says what leaves your computer and when.
+- New "How it is built" section with a table of every framework, and a new `web/architecture.svg` with one column for each way to capture. The website shows the same picture.
+- The command table adds `review`, `refs` and `cleanup`.
+- No backend or Workbench changes. This release also carries everything in v0.1.53, which never reached PyPI.
+
+### Lessons learned
+- GitHub did not start a publish run for the v0.1.53 release, and a manual run of `publish.yml` does not upload to PyPI. Check that a run with the `release` event exists after each release, then check PyPI.
+
+---
+
 ## [v0.1.53] - 2026-12-02
 
 ### Editing a journey

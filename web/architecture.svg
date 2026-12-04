@@ -1,156 +1,99 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 480" width="1080" height="480" role="img" aria-labelledby="arch-title arch-desc">
-  <title id="arch-title">QAlprit Architecture Flow</title>
-  <desc id="arch-desc">Animated flow from app build artifact, through flows and specs recorded live in the Workbench or written by hand or AI, human plus QAlprit validation, workflow execution on simulator or real device once per CSV dataset row, in-memory screen masking, to proof reports and the Workbench.</desc>
-  <defs>
-    <marker id="arr-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
-    </marker>
-    <marker id="arr-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2" />
-    </marker>
-    <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
-    </marker>
-    <marker id="arr-rose" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
-    </marker>
-    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
-    </marker>
-    <style>
-      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
-      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-      .flow-line {
-        fill: none;
-        stroke-width: 2.8;
-        stroke-linecap: round;
-        stroke-dasharray: 10 7;
-        animation: dash-forward 1.1s linear infinite;
-      }
-      @keyframes dash-forward {
-        from { stroke-dashoffset: 34; }
-        to { stroke-dashoffset: 0; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .flow-line { animation: none; stroke-dasharray: none; }
-      }
-    </style>
-  </defs>
-
-  <!-- Canvas -->
-  <rect x="0" y="0" width="1080" height="480" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-
-  <!-- Header -->
-  <rect x="24" y="18" width="1032" height="56" rx="12" fill="#0f172a" />
-  <text x="46" y="43" class="sans" font-size="18.5" font-weight="700" fill="#f8fafc">QAlprit Architecture</text>
-  <text x="46" y="61" class="sans" font-size="12" fill="#94a3b8">Build -&gt; Record or Author -&gt; Validate -&gt; Execute per CSV row -&gt; Mask -&gt; Report</text>
-  <rect x="880" y="30" width="154" height="32" rx="16" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.2" />
-  <text x="957" y="50" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#2dd4bf">Deterministic Core</text>
-
-  <!-- 1: App Build -->
-  <rect x="44" y="102" width="286" height="124" rx="14" fill="#ffffff" stroke="#818cf8" stroke-width="2" />
-  <circle cx="68" cy="128" r="13" fill="#4f46e5" />
-  <text x="68" y="133" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">1</text>
-  <text x="90" y="133" class="sans" font-size="15" font-weight="700" fill="#1e1b4b">App Build</text>
-  <rect x="60" y="150" width="254" height="32" rx="8" fill="#eef2ff" stroke="#c7d2fe" />
-  <text x="187" y="170" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#3730a3">.apk / .app / .ipa</text>
-  <text x="187" y="206" text-anchor="middle" class="sans" font-size="12" fill="#475569">Target Mobile Binary</text>
-
-  <!-- 1 -> 2 -->
-  <path class="flow-line" d="M 330 164 L 390 164" stroke="#4f46e5" marker-end="url(#arr-indigo)" />
-  <text x="360" y="152" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#4f46e5">target</text>
-
-  <!-- 2: AI Spec Authoring -->
-  <rect x="396" y="102" width="286" height="124" rx="14" fill="#ffffff" stroke="#22d3ee" stroke-width="2" />
-  <circle cx="420" cy="128" r="13" fill="#0891b2" />
-  <text x="420" y="133" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">2</text>
-  <text x="442" y="133" class="sans" font-size="15" font-weight="700" fill="#164e63">Record or Author</text>
-  <rect x="412" y="150" width="254" height="32" rx="8" fill="#ecfeff" stroke="#a5f3fc" />
-  <text x="539" y="170" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#0e7490">Live Recorder · AI · Markdown</text>
-  <text x="539" y="206" text-anchor="middle" class="sans" font-size="12" fill="#475569">Screens, Flows, Specs &amp; CSV Datasets</text>
-
-  <!-- 2 -> 3 -->
-  <path class="flow-line" d="M 682 164 L 742 164" stroke="#0891b2" marker-end="url(#arr-cyan)" />
-  <text x="712" y="152" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#0891b2">save</text>
-
-  <!-- 3: Validate -->
-  <rect x="748" y="102" width="286" height="124" rx="14" fill="#ffffff" stroke="#2dd4bf" stroke-width="2" />
-  <circle cx="772" cy="128" r="13" fill="#0f766e" />
-  <text x="772" y="133" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">3</text>
-  <text x="794" y="133" class="sans" font-size="15" font-weight="700" fill="#134e4a">Validate</text>
-  <rect x="764" y="150" width="254" height="32" rx="8" fill="#f0fdfa" stroke="#99f6e4" />
-  <text x="891" y="170" text-anchor="middle" class="mono" font-size="12.5" font-weight="700" fill="#0f766e">Human + qalprit validate</text>
-  <text x="891" y="206" text-anchor="middle" class="sans" font-size="12" fill="#475569">Schema, Locators &amp; .env</text>
-
-  <!-- 3 -> 4 -->
-  <path class="flow-line" d="M 891 226 L 891 284" stroke="#0f766e" marker-end="url(#arr-teal)" />
-  <rect x="904" y="244" width="66" height="22" rx="11" fill="#f0fdfa" stroke="#99f6e4" />
-  <text x="937" y="259" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#0f766e">execute</text>
-
-  <!-- 4: Workflow Execution -->
-  <rect x="748" y="290" width="286" height="162" rx="14" fill="#ffffff" stroke="#16a34a" stroke-width="2" />
-  <circle cx="772" cy="316" r="13" fill="#16a34a" />
-  <text x="772" y="321" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">4</text>
-  <text x="794" y="321" class="sans" font-size="15" font-weight="700" fill="#14532d">Workflow Execution</text>
-  <text x="764" y="347" class="mono" font-size="12" font-weight="600" fill="#15803d">qalprit run</text>
-  <rect x="764" y="362" width="254" height="74" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
-  <text x="891" y="392" text-anchor="middle" class="sans" font-size="13.5" font-weight="700" fill="#14532d">Simulator / Real Device</text>
-  <text x="891" y="416" text-anchor="middle" class="mono" font-size="11.5" fill="#15803d">Appium 2 · one run per CSV row</text>
-
-  <!-- 4 -> 5 -->
-  <path class="flow-line" d="M 748 371 L 688 371" stroke="#e11d48" marker-end="url(#arr-rose)" />
-  <text x="718" y="359" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#e11d48">capture</text>
-
-  <!-- 5: Capture & Mask -->
-  <rect x="396" y="290" width="286" height="162" rx="14" fill="#ffffff" stroke="#fb7185" stroke-width="2" />
-  <circle cx="420" cy="316" r="13" fill="#e11d48" />
-  <text x="420" y="321" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">5</text>
-  <text x="442" y="321" class="sans" font-size="15" font-weight="700" fill="#881337">Capture &amp; Mask</text>
-  <rect x="412" y="342" width="254" height="32" rx="8" fill="#fff1f2" stroke="#fda4af" />
-  <text x="539" y="362" text-anchor="middle" class="mono" font-size="12" font-weight="700" fill="#be123c">In-Memory RAM Redaction</text>
-  <text x="539" y="401" text-anchor="middle" class="sans" font-size="12" fill="#334155">Screen Capture + PII Masking</text>
-  <text x="539" y="425" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#be123c">Zero Raw Secrets on Disk</text>
-
-  <!-- 5 -> 6 -->
-  <path class="flow-line" d="M 396 371 L 336 371" stroke="#d97706" marker-end="url(#arr-amber)" />
-  <text x="366" y="359" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#b45309">publish</text>
-
-  <!-- 6: Report & Dashboard -->
-  <rect x="44" y="290" width="286" height="162" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="2" />
-  <circle cx="68" cy="316" r="13" fill="#d97706" />
-  <text x="68" y="321" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#ffffff">6</text>
-  <text x="90" y="321" class="sans" font-size="15" font-weight="700" fill="#78350f">Report &amp; Dashboard</text>
-
-  <rect x="60" y="342" width="121" height="44" rx="8" fill="#ffffff" stroke="#fcd34d" />
-  <text x="120" y="361" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0f172a">report.html</text>
-  <text x="120" y="377" text-anchor="middle" class="sans" font-size="10.5" fill="#475569">Screenshots</text>
-
-  <rect x="193" y="342" width="121" height="44" rx="8" fill="#ffffff" stroke="#fcd34d" />
-  <text x="253" y="361" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0f172a">results.json</text>
-  <text x="253" y="377" text-anchor="middle" class="sans" font-size="10.5" fill="#475569">Pass / Fail</text>
-
-  <rect x="60" y="396" width="121" height="44" rx="8" fill="#ffffff" stroke="#fcd34d" />
-  <text x="120" y="415" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0f172a">summary.md</text>
-  <text x="120" y="431" text-anchor="middle" class="sans" font-size="10.5" fill="#475569">PR Summary</text>
-
-  <rect x="193" y="396" width="121" height="44" rx="8" fill="#ffffff" stroke="#fcd34d" />
-  <text x="253" y="415" text-anchor="middle" class="mono" font-size="11.5" font-weight="700" fill="#0f172a">Workbench</text>
-  <text x="253" y="431" text-anchor="middle" class="sans" font-size="10.5" fill="#475569">Runs &amp; Reports</text>
-
-  <!-- Animated Flow Pulses -->
-  <circle r="4.5" fill="#4f46e5">
-    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 330 164 L 390 164" />
-  </circle>
-  <circle r="4.5" fill="#0891b2">
-    <animateMotion dur="1.4s" begin="0.3s" repeatCount="indefinite" path="M 682 164 L 742 164" />
-  </circle>
-  <circle r="4.5" fill="#0f766e">
-    <animateMotion dur="1.2s" begin="0.6s" repeatCount="indefinite" path="M 891 226 L 891 284" />
-  </circle>
-  <circle r="4.5" fill="#e11d48">
-    <animateMotion dur="1.4s" begin="0.9s" repeatCount="indefinite" path="M 748 371 L 688 371" />
-  </circle>
-  <circle r="4.5" fill="#d97706">
-    <animateMotion dur="1.4s" begin="1.2s" repeatCount="indefinite" path="M 396 371 L 336 371" />
-  </circle>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 760" width="1080" height="760" role="img" aria-labelledby="arch-title arch-desc">
+<title id="arch-title">QAlprit architecture</title>
+<desc id="arch-desc">Three ways to capture screens, each shown top to bottom as who drives, what is saved, what runs it, where it runs and what you get. Record by hand in the Workbench, AI-driven capture with a person helping, and website capture with Playwright. An optional AI check reads the recorded test report.</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}.l{fill:none;stroke-width:2.6;stroke-dasharray:6 5;animation:d 1.1s linear infinite}@keyframes d{from{stroke-dashoffset:22}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.l{animation:none;stroke-dasharray:none}}</style><defs>
+<marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L10 5L0 9z" fill="#0f766e"/></marker>
+<marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L10 5L0 9z" fill="#4f46e5"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1L10 5L0 9z" fill="#b45309"/></marker>
+</defs>
+<rect x="1" y="1" width="1078" height="758" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="30" y="46" font-size="22" font-weight="700" fill="#0f172a" text-anchor="start">QAlprit architecture</text>
+<text x="30" y="70" font-size="14" font-weight="400" fill="#475569" text-anchor="start">Three ways to capture every screen. Read each column from top to bottom.</text>
+<rect x="150" y="90" width="288" height="54" rx="12" fill="#0f766e"/>
+<text x="294.0" y="114" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1. Record by hand</text>
+<text x="294.0" y="133" font-size="12.5" font-weight="400" fill="#ffffff" text-anchor="middle">Workbench, PyPI package</text>
+<rect x="456" y="90" width="288" height="54" rx="12" fill="#4f46e5"/>
+<text x="600.0" y="114" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2. AI-driven capture</text>
+<text x="600.0" y="133" font-size="12.5" font-weight="400" fill="#ffffff" text-anchor="middle">screen_capture.py, this repo</text>
+<rect x="762" y="90" width="288" height="54" rx="12" fill="#b45309"/>
+<text x="906.0" y="114" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3. Website capture</text>
+<text x="906.0" y="133" font-size="12.5" font-weight="400" fill="#ffffff" text-anchor="middle">web_capture.py, this repo</text>
+<text x="30" y="210.0" font-size="11.5" font-weight="700" fill="#475569" text-anchor="start">WHO DRIVES</text>
+<rect x="150" y="160" width="288" height="92" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<text x="294.0" y="189" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">A person</text>
+<text x="294.0" y="212" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Clicks a live mirror of the device,</text>
+<text x="294.0" y="231" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">or uses a USB Android phone</text>
+<path class="l" d="M294.0 253V271" stroke="#0f766e" marker-end="url(#a0)"/>
+<rect x="456" y="160" width="288" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="600.0" y="189" font-size="16" font-weight="700" fill="#4f46e5" text-anchor="middle">An AI agent, with a person</text>
+<text x="600.0" y="212" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">The agent reads and taps. A person</text>
+<text x="600.0" y="231" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">can step in by hand on the phone</text>
+<path class="l" d="M600.0 253V271" stroke="#4f46e5" marker-end="url(#a1)"/>
+<rect x="762" y="160" width="288" height="92" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+<text x="906.0" y="189" font-size="16" font-weight="700" fill="#b45309" text-anchor="middle">A fixed list of steps</text>
+<text x="906.0" y="212" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Signs in once, then repeats</text>
+<text x="906.0" y="231" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">the steps for each CSV row</text>
+<path class="l" d="M906.0 253V271" stroke="#b45309" marker-end="url(#a2)"/>
+<text x="30" y="322.0" font-size="11.5" font-weight="700" fill="#475569" text-anchor="start">WHAT IS SAVED</text>
+<rect x="150" y="272" width="288" height="92" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<text x="294.0" y="301" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">Plain text tests</text>
+<text x="294.0" y="324" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Markdown and YAML steps,</text>
+<text x="294.0" y="343" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">screens.yaml, CSV data</text>
+<path class="l" d="M294.0 365V383" stroke="#0f766e" marker-end="url(#a0)"/>
+<rect x="456" y="272" width="288" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="600.0" y="301" font-size="16" font-weight="700" fill="#4f46e5" text-anchor="middle">Path files (YAML)</text>
+<text x="600.0" y="324" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Every way to find each element,</text>
+<text x="600.0" y="343" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">marked when a person did the step</text>
+<path class="l" d="M600.0 365V383" stroke="#4f46e5" marker-end="url(#a1)"/>
+<rect x="762" y="272" width="288" height="92" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+<text x="906.0" y="301" font-size="16" font-weight="700" fill="#b45309" text-anchor="middle">capture.yaml and CSV</text>
+<text x="906.0" y="324" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Steps, input rows and</text>
+<text x="906.0" y="343" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">optional expected values</text>
+<path class="l" d="M906.0 365V383" stroke="#b45309" marker-end="url(#a2)"/>
+<text x="30" y="434.0" font-size="11.5" font-weight="700" fill="#475569" text-anchor="start">WHAT RUNS IT</text>
+<rect x="150" y="384" width="288" height="92" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<text x="294.0" y="413" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">QAlprit runner, Appium 2</text>
+<text x="294.0" y="436" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Python, Click, Pydantic,</text>
+<text x="294.0" y="455" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">UiAutomator2 and XCUITest</text>
+<path class="l" d="M294.0 477V495" stroke="#0f766e" marker-end="url(#a0)"/>
+<rect x="456" y="384" width="288" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="600.0" y="413" font-size="16" font-weight="700" fill="#4f46e5" text-anchor="middle">Local server, Appium 2</text>
+<text x="600.0" y="436" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">One open UiAutomator2 session</text>
+<text x="600.0" y="455" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">on 127.0.0.1:8790, or adb alone</text>
+<path class="l" d="M600.0 477V495" stroke="#4f46e5" marker-end="url(#a1)"/>
+<rect x="762" y="384" width="288" height="92" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+<text x="906.0" y="413" font-size="16" font-weight="700" fill="#b45309" text-anchor="middle">Playwright</text>
+<text x="906.0" y="436" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Python and PyYAML,</text>
+<text x="906.0" y="455" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">saved sign-in session</text>
+<path class="l" d="M906.0 477V495" stroke="#b45309" marker-end="url(#a2)"/>
+<text x="30" y="546.0" font-size="11.5" font-weight="700" fill="#475569" text-anchor="start">WHERE IT RUNS</text>
+<rect x="150" y="496" width="288" height="92" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<text x="294.0" y="525" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">Android and iOS</text>
+<text x="294.0" y="548" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Emulator, USB Android phone,</text>
+<text x="294.0" y="567" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">iOS Simulator on a Mac</text>
+<path class="l" d="M294.0 589V607" stroke="#0f766e" marker-end="url(#a0)"/>
+<rect x="456" y="496" width="288" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="600.0" y="525" font-size="16" font-weight="700" fill="#4f46e5" text-anchor="middle">Android</text>
+<text x="600.0" y="548" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Emulator or USB phone,</text>
+<text x="600.0" y="567" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">on the screen you have open</text>
+<path class="l" d="M600.0 589V607" stroke="#4f46e5" marker-end="url(#a1)"/>
+<rect x="762" y="496" width="288" height="92" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+<text x="906.0" y="525" font-size="16" font-weight="700" fill="#b45309" text-anchor="middle">Web browsers</text>
+<text x="906.0" y="548" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Chromium, Firefox</text>
+<text x="906.0" y="567" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">or WebKit</text>
+<path class="l" d="M906.0 589V607" stroke="#b45309" marker-end="url(#a2)"/>
+<text x="30" y="658.0" font-size="11.5" font-weight="700" fill="#475569" text-anchor="start">WHAT YOU GET</text>
+<rect x="150" y="608" width="288" height="92" rx="12" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+<text x="294.0" y="637" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">Test report</text>
+<text x="294.0" y="660" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">HTML, JUnit, Markdown, JSON,</text>
+<text x="294.0" y="679" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">secret fields blacked out</text>
+<rect x="456" y="608" width="288" height="92" rx="12" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+<text x="600.0" y="637" font-size="16" font-weight="700" fill="#4f46e5" text-anchor="middle">Screen catalog</text>
+<text x="600.0" y="660" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Screenshots and UI trees in one</text>
+<text x="600.0" y="679" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">page, replayed on the next build</text>
+<rect x="762" y="608" width="288" height="92" rx="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+<text x="906.0" y="637" font-size="16" font-weight="700" fill="#b45309" text-anchor="middle">Comparison report</text>
+<text x="906.0" y="660" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">Screenshots, values read from</text>
+<text x="906.0" y="679" font-size="13.5" font-weight="400" fill="#334155" text-anchor="middle">pages, differences listed first</text>
+<text x="540" y="744" font-size="12.5" font-weight="400" fill="#475569" text-anchor="middle">Optional AI check on recorded tests: compares each step with its recording and your Jira or Confluence text. It never changes pass or fail.</text>
 </svg>
