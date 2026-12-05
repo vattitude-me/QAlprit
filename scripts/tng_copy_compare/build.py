@@ -40,7 +40,7 @@ P=dict(tot=tot,en=one('en'),fr=one('fr'),n=len(I),act=len(S),ptr=len(S)-len(I),a
  avx=sum(1 for s in AV if s['ex']),decks=decks,flows=flows,why=Counter(s['why'] for s in I if not s['ex']).most_common(),
  ptrs=[[s['id'],s['deck'],s['scr'],s['why']] for s in S if not s['scope']],
  scr=[[s['k'],s['deck'],s['sec'],s['scr'],s['any'],s['st']['en'][0],s['st']['fr'][0],s.get('why',''),s['st']['en'][1],s['st']['fr'][1],(s['live'].get('en',(0,''))[1] if s['ex'] and s['live'].get('en',(0,))[0]>=.5 else '') or '',(s['live'].get('fr',(0,''))[1] if s['ex'] and s['live'].get('fr',(0,))[0]>=.5 else '') or '',s.get('reuse','')] for s in I],
- reuse=sum(1 for s in I if s.get('reuse')),
+ reuse=sum(1 for s in I if s.get('reuse')),auto=sum(1 for s in I if s['k'] in AUTO),
  C=[[c['n'],c['lg'],c['sev'],c['text'],ids(c['lg'],c['ids']),c['owner'],c['ck'],c['ob']] for c in C],
  W=[[w['n'],w['lg'],w['sev'],w['app'],w['deck'],w['k'],ids(w['lg'],w['ids']),w['note']] for w in WD],
  appf=[[a,b,n] for a,b,n in APPF],missed=MISSED,

@@ -98,6 +98,6 @@ Tell the agent at the start: "Read docs/tng-pickup.md and docs/tng-nonprod-catal
 
 Personal (selfie and Quebec video ID checks) and unregistered business onboarding ran past the ID check, into `results/tng-onboarding-420/` (see `FLOWS.md` and `COVERAGE.md` there). The catalog builder reads that folder too and skips repeated watcher screens.
 
-- Deck coverage: 419 of 1,028 counted screens (40.8%, was 30.4%). Only onboarding and IDV deck matches were counted.
+- Deck coverage: 489 of 1,029 counted screens (47.5%). The report now counts the whole catalog (builds 418 and 420): hand map, strong text matches (AUTO), hand-checked links (MANUAL) and shared pages (REUSE) in `core.py`.
 - Waiting: the Quebec video application (`#230030`) needs approval, then Details confirmed, marketing consent and Order card can be captured by opening the app. The business application (`#000208`) is in review.
 - During ID scans, run a loop of `snap` calls in the background. Feedback messages last only a second or two.

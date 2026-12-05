@@ -56,6 +56,33 @@ def reason(r):
     return 'No known blocker'
 EXCL={'Needs a special account state':'special account state','Needs a migrated or waitlisted customer':'migration customer',
 'Outside the app':'SMS, email or push, outside the app','Destructive: closes the account':'account closure'}
+# Checked by hand 2026-12-05: deck screen -> the catalog screen that shows it. The app copy often
+# differs from the deck here, which is why the text match alone missed them.
+MANUAL={'e-transfer-outbound-autodeposit/015':'b420_etransfer_sched_011_review_sched','e-transfer-outbound-autodeposit/016':'b420_etransfer_sched_012_scheduling',
+'e-transfer-outbound-autodeposit/017':'b420_etransfer_sched_013_scheduled','e-transfer-outbound-autodeposit/021':'b420_etransfer_sched_016_scheduled_main',
+'e-transfer-outbound-autodeposit/025':'b420_etransfer_sched_018_edit_payment','e-transfer-outbound-autodeposit/026':'b420_etransfer_sched_020_after_continue',
+'e-transfer-outbound-autodeposit/027':'b420_etransfer_sched_021_updating','e-transfer-outbound-autodeposit/028':'b420_etransfer_sched_022_updated',
+'e-transfer-qa/018':'b420_etransfer_sched_020_after_continue','e-transfer-qa/032':'b420_etransfer_sched_024_cancel_prompt','e-transfer-qa/035':'b420_etransfer_sched_027_cancelled',
+'payee-creation/008':'b420_payees2_003_contact_menu','payee-creation/009':'b420_payees2_003_contact_menu','payee-creation/011':'b420_payees2_015_add_phone',
+'payee-creation/013':'b420_payees2_020_add_email','payee-creation/017':'b420_etransfer_sched_026_password_sheet','alias-registration/006':'o420_onboarding_en_271_continue',
+'password-reset-and-re-access/038':'b420_pw_reset_003_forgot_sheet','overdraft/009':'b420_overdraft_010_flexidraft','manage-card/016':'b420_cards_001_cards',
+'password-reset-and-re-access/029':'b420_settings2_034_devices','personal-onboarding-chequing/069':'o420_onboarding_en_264_income_filled','personal-onboarding-chequing/005':'ob_010_choose_account',
+'user-and-business-settings/067':'196_mailing_address','user-and-business-settings/020':'551_home_address','business-onboarding/085':'o420_business_en_249_continue',
+'business-onboarding/002':'807_biz_choose_account_lower','lending-origination/009':'b420_overdraft_028_after_sin','personal-onboarding-chequing/054':'o420_onboarding_en_224_idv_013_continue_submitbutton'}
+for k in MANUAL: EX.setdefault(k,(('en',),''))
+# Added 2026-12-05: the unified catalog (builds 418 and 420, every capture) counts on its own.
+# A deck screen not in the hand map counts as run in a language when its best catalog match in an
+# allowed flow (cov.py AL) is strong: score 0.6 or more with 2 or more texts, or one exact long sentence.
+AUTO={}
+for i,r in enumerate(D):
+    k=key(r['screenId'])
+    if k in EX or PTR.search(r['screen']+' '+r['section']): continue
+    lgs=[]
+    for lg in ('en','fr'):
+        sc,sid,h,t,*_=out[(i,lg)]
+        one=[e.get(lg) or '' for e in r['elements'] if e.get(lg)]
+        if sid and ((sc>=.6 and h>=2) or (sc>=.95 and h==1 and t==1 and len(one[0] if one else '')>=25)): lgs.append(lg)
+    if lgs: EX[k]=(tuple(lgs),''); AUTO[k]=1
 # Shared pages (phone check, passcode, address lookup, ID check, legal) repeat across decks.
 # A deck screen not run itself, whose English copy matches a run deck screen, reuses that result.
 def _tx(r): return {norm(e.get('en') or '',1) for e in r['elements'] if len(re.sub(r'[\W\d]','',e.get('en') or ''))>2}
@@ -76,6 +103,7 @@ for i,r in enumerate(D):
     elif not s['ex']: s['why']=reason(r)
     if s['ex']:
         s['live']={lg:out[(i,lg)][:2] for lg in s['ex'][0]}
+        if k in MANUAL: s['live']['en']=(.99,MANUAL[k])
     # Agreed 2026-12-04: these can't be reached with a test account, so they are listed in a note, not counted.
     if s['scope'] and not s['ex'] and s.get('why') in EXCL:
         s['scope']=False; s['why']='Excluded: '+EXCL[s['why']]
