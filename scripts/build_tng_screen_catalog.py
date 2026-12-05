@@ -729,17 +729,43 @@ FLOWS_420: list[tuple[str, str, list[str]]] = [
 ]
 SKIP_420 = re.compile(r"PII_|z_wrong_|MISSING|after_back")
 
+# Build 420 onboarding (2026-12-04 and 05, Samsung SM-N960W, fresh app). Titles must
+# contain "Onb" or "Business onb" to fit the onboarding and IDV decks in cov.py (AL).
+ONBOARDING_420 = REPO / "results" / "tng-onboarding-420"
+FLOWS_ONB_420: list[tuple[str, str, list[str]]] = [
+    ("Onboarding build 420: personal, selfie ID check", "Alice Davis (Incode Quebec licence test ID). Every field with its error case, ID scan and selfie with forced failures, income, Autodeposit, legal, submitted. The admin cancelled it, and Apply Again then fails.",
+     ["onboarding_en", "onboarding_en_outcome", "onboarding_qc_video"]),
+    ("Onboarding build 420: personal, Quebec video ID check", "Same test ID, Verify Manually by Video. Screen recording permission, spoken terms, feedback and failures, verified, submitted. Waiting for approval.",
+     ["onboarding_qc_video2"]),
+    ("Business onboarding build 420: unregistered business", "Alicebiz Davis, sole proprietor. Eligibility, restricted activities, industry, foreign tax with TIN, ID scan and selfie, business questions with errors, document upload, legal, submitted.",
+     ["business_en"]),
+]
 
-def flows_420(src: Path) -> list[tuple[str, str, list[tuple[str, str, str, str]]]]:
-    """Copy build 420 screens into src as b420_<folder>_<stem> and return their flows."""
-    out = []
-    for title, intro, folders in FLOWS_420:
+
+def _screen_text(xml: Path) -> str:
+    try:
+        return "|".join(sorted(set(re.findall(r'(?:text|content-desc)="([^"]+)"', xml.read_text(encoding="utf-8", errors="ignore")))))
+    except OSError:
+        return ""
+
+
+def flows_420(src: Path, base: Path = CAPTURE_420, spec=None, prefix: str = "b420",
+              dedupe: bool = False) -> list[tuple[str, str, list[tuple[str, str, str, str]]]]:
+    """Copy capture screens into src as <prefix>_<folder>_<stem> and return their flows.
+    With dedupe, a screen whose text matches one already taken is skipped (watcher snaps)."""
+    out, seen = [], set()
+    for title, intro, folders in (spec or FLOWS_420):
         shots = []
         for folder in folders:
-            for png in sorted((CAPTURE_420 / folder).glob("*.png")):
+            for png in sorted((base / folder).glob("*.png")):
                 if SKIP_420.search(png.name):
                     continue
-                stem = f"b420_{folder}_{png.stem}"
+                if dedupe:
+                    t = _screen_text(png.with_suffix(".xml"))
+                    if not t or t in seen:
+                        continue
+                    seen.add(t)
+                stem = f"{prefix}_{folder}_{png.stem}"
                 for ext in (".png", ".xml"):
                     s, d = png.with_suffix(ext), src / f"{stem}{ext}"
                     if s.is_file() and not d.is_file():
@@ -754,8 +780,10 @@ def flows_420(src: Path) -> list[tuple[str, str, list[tuple[str, str, str, str]]
 def main(argv: list[str]) -> int:
     dest = Path(argv[0]).expanduser() if argv else REPO / "results" / "tng-screen-catalog"
     extra = flows_420(SRC) if CAPTURE_420.is_dir() else []
+    if ONBOARDING_420.is_dir():
+        extra += flows_420(SRC, ONBOARDING_420, FLOWS_ONB_420, "o420", dedupe=True)
     return build(dest, SRC, FLOWS + extra, NOT_CAPTURED,
-                 captured="2026-12-01 and 2026-12-03 (build 418), 2026-12-04 (build 420)")
+                 captured="2026-12-01 and 2026-12-03 (build 418), 2026-12-04 and 05 (build 420)")
 
 
 if __name__ == "__main__":

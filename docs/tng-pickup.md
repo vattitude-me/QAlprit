@@ -93,3 +93,11 @@ The agent follows the run book and drives the phone by itself. It stops and asks
 - give it new login details or a new phone number when the server has used one before.
 
 Tell the agent at the start: "Read docs/tng-pickup.md and docs/tng-nonprod-catalog-agent.md, then continue with the next step."
+
+## 4b. Build 420 onboarding (2026-12-05, Samsung SM-N960W)
+
+Personal (selfie and Quebec video ID checks) and unregistered business onboarding ran past the ID check, into `results/tng-onboarding-420/` (see `FLOWS.md` and `COVERAGE.md` there). The catalog builder reads that folder too and skips repeated watcher screens.
+
+- Deck coverage: 419 of 1,028 counted screens (40.8%, was 30.4%). Only onboarding and IDV deck matches were counted.
+- Waiting: the Quebec video application (`#230030`) needs approval, then Details confirmed, marketing consent and Order card can be captured by opening the app. The business application (`#000208`) is in review.
+- During ID scans, run a loop of `snap` calls in the background. Feedback messages last only a second or two.
