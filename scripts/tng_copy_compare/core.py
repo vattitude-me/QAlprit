@@ -34,14 +34,17 @@ BUS={'business-onboarding','additional-copy','updated-business-pre-application-s
 def reason(r):
     p,n=key(r['screenId']).split('/');n=int(n);t=(r['section']+' '+r['screen']).lower()
     if p=='sms-email-and-push-notifications' or re.search(r'\b(email|sms|push)\b.*(notification|template)',t): return 'Outside the app'
-    if p=='business-onboarding': return 'Not run: business capture stopped at the ID check'
+    # Updated 2026-12-05 for build 420: Cards load, the ID check passes, FlexiDraft and Plaid are set up.
+    if p=='business-onboarding': return 'Waiting: business application approval or a registered business'
+    if p=='personal-onboarding-chequing' and n>=70: return 'Waiting: personal application approval'
     if p in BUS or re.search(r'\bbusiness\b|signatory|multi-profile|beneficial owner',t) or (p=='user-and-business-settings' and n>=57): return 'Needs a business profile'
-    if p=='idv-quebec' or 'quebec' in t: return 'Needs a Quebec applicant'
-    if p in('manage-card','mobile-wallet'): return 'Blocked: Cards tab never loads'
-    if p=='idv' or (p=='personal-onboarding-chequing' and n>=54): return 'Blocked: ID check fails'
+    if p=='idv-quebec' or 'quebec' in t: return 'Needs a Quebec video error or outcome'
+    if p in('manage-card','mobile-wallet'): return 'Needs a card state or a mobile wallet'
+    if p=='idv' or p=='personal-onboarding-chequing': return 'Needs a forced ID, selfie or onboarding error'
+    if p=='transactions' and 36<=n<=57: return 'Not in the Android app'
     if p.startswith('migration'): return 'Needs a migrated or waitlisted customer'
-    if p=='lending-origination' or p=='overdraft': return 'Needs an overdraft or lending offer'
-    if p=='external-account-linking-plaid' or p.startswith('external-transfer'): return 'Needs a login at another bank'
+    if p=='lending-origination' or p=='overdraft': return 'Needs FlexiDraft in use or a lending offer'
+    if p=='external-account-linking-plaid' or p.startswith('external-transfer'): return 'Needs a Plaid error or a manual review'
     if p=='accountclosure': return 'Destructive: closes the account'
     if p=='cheque-and-draft-acceptance' or p=='atf-and-hold-policy': return 'Needs a real cheque deposit'
     if p=='customer-service' and n==24: return 'Blocked: no agent joined the chat'
@@ -53,12 +56,24 @@ def reason(r):
     return 'No known blocker'
 EXCL={'Needs a special account state':'special account state','Needs a migrated or waitlisted customer':'migration customer',
 'Outside the app':'SMS, email or push, outside the app','Destructive: closes the account':'account closure'}
+# Shared pages (phone check, passcode, address lookup, ID check, legal) repeat across decks.
+# A deck screen not run itself, whose English copy matches a run deck screen, reuses that result.
+def _tx(r): return {norm(e.get('en') or '',1) for e in r['elements'] if len(re.sub(r'[\W\d]','',e.get('en') or ''))>2}
+TX=[_tx(r) for r in D]; RUN=[(i,key(r['screenId'])) for i,r in enumerate(D) if key(r['screenId']) in EX and TX[i]]
+REUSE={}
+for i,r in enumerate(D):
+    k=key(r['screenId'])
+    if k in EX or len(TX[i])<2: continue
+    b=max(((len(TX[i]&TX[j])/len(TX[i]|TX[j]),j,kj) for j,kj in RUN if kj!=k),default=(0,0,''))
+    if b[0]>=.85: REUSE[k]=(b[2],b[1])
 S=[]
 for i,r in enumerate(D):
     k=key(r['screenId']); s=dict(i=i,id=r['screenId'],k=k,deck=r['deck'],sec=r['section'],scr=r['screen'],n=len(r['elements']),ex=EX.get(k))
+    if not s['ex'] and k in REUSE:
+        s['ex']=EX[REUSE[k][0]]; s['reuse']=REUSE[k][0]; i=REUSE[k][1]
     s['scope']=not PTR.search(r['screen']+' '+r['section'])
     if not s['scope']: s['why']='Pointer to another deck' if re.search(r'lives? in|moved to|same as',r['screen']+r['section'],re.I) else 'Removed or not in production'
-    elif not s['ex']: s['why']='Blocked: Cards tab never loads' if k=='manage-card/001' else reason(r)
+    elif not s['ex']: s['why']=reason(r)
     if s['ex']:
         s['live']={lg:out[(i,lg)][:2] for lg in s['ex'][0]}
     # Agreed 2026-12-04: these can't be reached with a test account, so they are listed in a note, not counted.

@@ -134,4 +134,4 @@ for s in I:
         iss=list(dict.fromkeys(iss));m=max([SE[x[0]] for x in iss] or [0])
         s['st'][lg]=(('pass','minor','fail','fail')[m],[x[1] for x in iss])
     o=[s['st'][l][0] for l in('en','fr')]
-    s['any']='fail' if 'fail' in o else 'minor' if 'minor' in o else 'pass' if 'pass' in o else 'blocked' if s['why'].startswith('Blocked') else 'missed'
+    s['any']='fail' if 'fail' in o else 'minor' if 'minor' in o else 'pass' if 'pass' in o else 'blocked' if s['why'].startswith(('Blocked','Waiting')) else 'missed'
