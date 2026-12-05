@@ -12,6 +12,7 @@ never moved. Open index.html in any browser. It needs no server or network.
 from __future__ import annotations
 
 import html
+import re
 import shutil
 import subprocess
 import sys
@@ -622,6 +623,12 @@ def to_jpeg(src: Path, dst: Path) -> None:
         )
         if result.returncode == 0:
             return
+    try:  # Windows and Linux: Pillow
+        from PIL import Image
+        Image.open(src).convert("RGB").save(dst, "JPEG", quality=75)
+        return
+    except Exception:
+        pass
     shutil.copy2(src, dst.with_suffix(".png"))
 
 
@@ -702,9 +709,53 @@ This report contains the test customer's details. Keep it private.</footer>
     return 0
 
 
+# Build 420 gap run (2026-12-04). Each capture folder becomes a catalog flow. The flow
+# titles must fit the deck patterns in scripts/tng_copy_compare/cov.py (AL).
+CAPTURE_420 = REPO / "results" / "tng-capture-420"
+FLOWS_420: list[tuple[str, str, list[str]]] = [
+    ("Build 420: Cards", "Card details, PIN, controls, limits, lock, lost or stolen, replace. Card left unlocked, all controls on.",
+     ["cards", "cards_pin", "cards_more", "cards_lock"]),
+    ("Build 420: Accounts and transactions", "Transaction detail, share, categories, attachment, help.", ["tx", "tx_categories"]),
+    ("Build 420: Accounts, Business FlexiDraft", "Apply with empty and out-of-range values, offer, decline warning, agreement, activate, manage and cap. FlexiDraft left active at $10,000.",
+     ["overdraft", "overdraft_submit", "overdraft_manage"]),
+    ("Build 420: External accounts (Plaid)", "Link a Tartan-Dominion test bank, terms, errors, manage, remove (cancelled).", ["plaid", "plaid_manage"]),
+    ("Build 420: External transfer", "Transfers to and from the linked account, with empty, 0, 3-decimal and large amounts. $1 in and $1 out.", ["ext_transfer"]),
+    ("Build 420: Spaces", "Manage Space, round up, automatic transfer (not saved), reorder, archived Spaces, restore and archive.", ["spaces2", "spaces2b"]),
+    ("Build 420: Send money, scheduled e-Transfer", "Scheduled, edited, then cancelled. Nothing was sent.", ["etransfer_sched"]),
+    ("Build 420: Help and support", "Search, FAQ, conversation, contact options, message form, feedback. Nothing was sent.", ["help2"]),
+    ("Build 420: Profile and settings", "Photo, phone, address, tax, income, occupation, passcode, devices, forgot password. Nothing was saved.", ["settings2", "pw_reset"]),
+    ("Build 420: Recipients (move money)", "Contact menu, edit, delete (cancelled), create contact errors. Nothing was saved.", ["payees2"]),
+    ("Build 420: Autodeposit (move money)", "Account picker, manage, remove (cancelled), add with errors.", ["autodeposit2"]),
+]
+SKIP_420 = re.compile(r"PII_|z_wrong_|MISSING|after_back")
+
+
+def flows_420(src: Path) -> list[tuple[str, str, list[tuple[str, str, str, str]]]]:
+    """Copy build 420 screens into src as b420_<folder>_<stem> and return their flows."""
+    out = []
+    for title, intro, folders in FLOWS_420:
+        shots = []
+        for folder in folders:
+            for png in sorted((CAPTURE_420 / folder).glob("*.png")):
+                if SKIP_420.search(png.name):
+                    continue
+                stem = f"b420_{folder}_{png.stem}"
+                for ext in (".png", ".xml"):
+                    s, d = png.with_suffix(ext), src / f"{stem}{ext}"
+                    if s.is_file() and not d.is_file():
+                        shutil.copy2(s, d)
+                name = re.sub(r"^\d+_", "", png.stem).replace("_", " ").strip().capitalize()
+                shots.append((stem, H, f"{folder}: {name}", ""))
+        if shots:
+            out.append((title, intro, shots))
+    return out
+
+
 def main(argv: list[str]) -> int:
     dest = Path(argv[0]).expanduser() if argv else REPO / "results" / "tng-screen-catalog"
-    return build(dest, SRC, FLOWS, NOT_CAPTURED, captured="2026-12-01 and 2026-12-03, app build 418")
+    extra = flows_420(SRC) if CAPTURE_420.is_dir() else []
+    return build(dest, SRC, FLOWS + extra, NOT_CAPTURED,
+                 captured="2026-12-01 and 2026-12-03 (build 418), 2026-12-04 (build 420)")
 
 
 if __name__ == "__main__":
